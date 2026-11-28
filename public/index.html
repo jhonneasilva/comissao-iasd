@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comissão de Nomeações - IASD Vila Edna</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⛪</text></svg>">
+</head>
+<body>
+
+  <!-- Barra Superior -->
+  <header class="header-bar" id="app-header" style="display: none;">
+    <div class="brand-container">
+      <div class="brand-logo">⛪</div>
+      <div class="brand-title">
+        <h1 id="header-church-name">IASD Vila Edna (Associação Paulista Sudeste)</h1>
+        <p>Comissão de Nomeações • Sistema Oficial de Votação</p>
+      </div>
+    </div>
+    <div class="user-profile-badge">
+      <!-- Botão Segunda Tela: EXCLUSIVO PARA O SECRETÁRIO E PASTOR -->
+      <a href="/telao.html" target="_blank" id="btn-header-telao" class="btn-gold" style="display: none; text-decoration: none; padding: 6px 14px; font-size: 0.85rem; align-items: center; gap: 6px;" title="Abrir visualização para Projetor ou TV">
+        <span>📺</span> Segunda Tela
+      </a>
+      <!-- Botão Iniciar do Zero: EXCLUSIVO PARA O SECRETÁRIO E PASTOR -->
+      <button type="button" id="btn-header-reset-session" class="btn-secondary btn-open-reset-modal" style="display: none; padding: 6px 12px; font-size: 0.82rem; font-weight: 700; background: #fee2e2; border-color: #fca5a5; color: #991b1b; align-items: center; gap: 4px;" title="Zerar todos os testes e iniciar a comissão oficial do zero">
+        <span>🔄</span> Iniciar do Zero
+      </button>
+      <div class="user-info-text">
+        <div class="user-name" id="header-user-name">Usuário</div>
+        <span class="user-role-tag" id="header-user-role">Membro</span>
+      </div>
+      <button class="btn-logout" id="btn-logout" title="Sair do sistema">Sair</button>
+    </div>
+  </header>
+
+  <!-- Barra de Abas -->
+  <nav class="nav-tabs-bar no-print" id="app-tabs" style="display: none;">
+    <button class="nav-tab-btn active" data-tab="tab-votacao">
+      <span>🗳️</span> Votação ao Vivo
+    </button>
+    <button class="nav-tab-btn" data-tab="tab-membros">
+      <span>📖</span> Lista de Membros
+    </button>
+    <button class="nav-tab-btn" data-tab="tab-secretario" id="tab-btn-secretario" style="display: none;">
+      <span>📋</span> Painel do Secretário
+    </button>
+    <button class="nav-tab-btn" data-tab="tab-ata">
+      <span>📜</span> Ata & Eleitos
+    </button>
+    <button class="nav-tab-btn" data-tab="tab-usuarios" id="tab-btn-usuarios" style="display: none;">
+      <span>👥</span> Membros & Quórum
+    </button>
+    <button class="nav-tab-btn" data-tab="tab-config" id="tab-btn-config" style="display: none;">
+      <span>⚙️</span> Administração Pastoral
+    </button>
+  </nav>
+
+  <!-- CONTEÚDO PRINCIPAL -->
+  <main class="main-content">
+
+    <!-- 1. TELA DE LOGIN -->
+    <section id="screen-login" class="login-screen-container">
+      <div class="login-card">
+        <div class="login-logo">⛪</div>
+        <h2 class="login-title">Comissão de Nomeações</h2>
+        <p class="login-subtitle">IASD Vila Edna • Associação Paulista Sudeste</p>
+
+        <form id="form-login">
+          <div class="form-group">
+            <label class="form-label" for="login-username">Usuário</label>
+            <input type="text" id="login-username" class="form-input" placeholder="Ex: pastor, secretario ou membro1" required autocomplete="username">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="login-password">Senha</label>
+            <input type="password" id="login-password" class="form-input" placeholder="Sua senha de acesso" required autocomplete="current-password">
+          </div>
+          <button type="submit" class="btn-primary" id="btn-submit-login">Entrar no Sistema</button>
+        </form>
+
+        <div class="demo-credentials-box" style="text-align: center; background: #f8fafc; border: 1.5px solid #cbd5e1; color: #334155; padding: 14px 16px;">
+          <div style="font-size: 1.3rem; margin-bottom: 4px;">🔒</div>
+          <strong style="color: var(--iasd-blue-dark); font-size: 0.92rem;">Acesso Oficial e Restrito</strong>
+          <p style="margin-top: 6px; font-size: 0.85rem; line-height: 1.45; color: #64748b;">
+            O Secretário da Comissão fornecerá os dados e senhas de acesso aos membros no dia da reunião da comissão.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ABA: VOTAÇÃO AO VIVO (Para todos os membros) -->
+    <section id="tab-votacao" class="tab-panel" style="display: none;">
+      <div class="voting-live-card">
+        <div class="voting-header">
+          <div>
+            <span class="current-cargo-badge" id="live-cargo-type">CARGO EM PAUTA</span>
+            <h2 class="current-cargo-title" id="live-cargo-name">Nenhum cargo em votação no momento</h2>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center;">
+            <div class="round-indicator-pill" id="live-round-pill">
+              <span>🔄</span> <span id="live-round-text">1º Turno</span>
+            </div>
+            <div class="quorum-tracker" id="live-quorum-box">
+              <span>👥</span> <span id="live-quorum-text">0 de 0 votaram</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Banner de Status -->
+        <div id="live-status-banner" class="status-banner waiting">
+          <span>⏳</span>
+          <div id="live-status-message">Aguardando o secretário abrir os nomes e iniciar a votação...</div>
+        </div>
+
+        <!-- PAINEL DE VOTAÇÃO DE APOIO AO VIVO (PLENÁRIO) -->
+        <div id="live-active-suggestion-banner" style="display: none; background: #fffbeb; border: 2.5px solid #f59e0b; border-radius: var(--radius-md); padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
+            <div style="flex: 1; min-width: 260px;">
+              <span style="background: var(--warning); color: #000; font-weight: 800; font-size: 0.75rem; padding: 4px 10px; border-radius: 10px; text-transform: uppercase;">
+                🔔 PEDIDO DE APOIO EM ANDAMENTO
+              </span>
+              <h3 id="active-sug-candidate-name" style="font-size: 1.6rem; color: var(--iasd-blue-dark); font-weight: 900; margin: 8px 0 4px 0;">
+                Nome do Membro
+              </h3>
+              <p style="font-size: 0.95rem; color: #92400e;">
+                Sugerido por: <strong id="active-sug-author">Membro</strong> • <em>Pastor pergunta: "Temos apoio do plenário para este nome?"</em>
+              </p>
+              
+              <!-- Nota da Pesquisa de Dons e Ministérios (Consultiva) -->
+              <div id="active-sug-survey-notice" style="display: none; margin-top: 10px;" class="suggestion-survey-alert"></div>
+              
+              <!-- Placar de Apoios em tempo real -->
+              <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px; font-size: 0.9rem; font-weight: 700; color: #78350f; flex-wrap: wrap;">
+                <span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 8px;">👍 <strong id="live-support-sim-count">0</strong> apoiaram</span>
+                <span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 8px;">👎 <strong id="live-support-nao-count">0</strong> contrários</span>
+                <span style="font-size: 0.8rem; font-weight: normal; color: #a16207;">(<span id="live-support-total-votes">0</span> de <span id="live-support-eligible">0</span> votaram)</span>
+              </div>
+            </div>
+
+            <!-- Botões de Voto de Apoio para os Membros / Secretário -->
+            <div id="live-support-voting-actions" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+              <div style="font-size: 0.85rem; font-weight: 800; color: var(--iasd-blue-dark);">Seu Voto de Apoio:</div>
+              <div style="display: flex; gap: 10px;">
+                <button type="button" class="btn-primary" id="btn-live-vote-support-yes" style="background: #059669; padding: 10px 18px; font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 6px;">
+                  <span>👍</span> Eu Apoio
+                </button>
+                <button type="button" class="btn-secondary" id="btn-live-vote-support-no" style="background: #fee2e2; border-color: #fca5a5; color: #991b1b; padding: 10px 18px; font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 6px;">
+                  <span>👎</span> Não Apoio
+                </button>
+              </div>
+              <div id="live-support-my-vote-status" style="font-size: 0.82rem; font-weight: 700; color: #047857; display: none;"></div>
+            </div>
+
+            <!-- Mensagem exclusiva para quem indicou (não pode apoiar a própria indicação) -->
+            <div id="live-support-author-message" style="display: none; background: rgba(245, 158, 11, 0.2); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700; color: #78350f; max-width: 320px;">
+              📣 Você foi quem indicou este nome. De acordo com as normas da comissão, o apoio deve vir dos demais membros.
+            </div>
+          </div>
+        </div>
+
+        <!-- LISTA DE TODOS OS MEMBROS COM BOTÃO "INDICAR" (LIBERADA QUANDO NÃO HÁ INDICAÇÃO EM ANÁLISE) -->
+        <div id="live-members-indication-section" style="display: none; background: #f8fafc; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <h3 style="font-size: 1.1rem; color: var(--iasd-blue-dark); font-weight: 700;">
+                👉 Escolha um Membro abaixo e clique em "Indicar":
+              </h3>
+              <p style="font-size: 0.82rem; color: var(--text-muted);">
+                Ao indicar, o sistema dará um sinal sonoro (bip), aparecerá na Segunda Tela e o Pastor pedirá o apoio da comissão.
+              </p>
+            </div>
+            <input type="text" id="live-search-member-to-indicate" class="form-input" placeholder="🔍 Filtrar membro por nome..." style="max-width: 280px; padding: 8px 12px; font-size: 0.88rem;">
+          </div>
+
+          <!-- Grade de membros clicáveis para indicar -->
+          <div id="live-members-indicate-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; max-height: 380px; overflow-y: auto; padding-right: 6px;">
+            <!-- Injetado dinamicamente -->
+          </div>
+        </div>
+
+        <!-- Alerta quando o usuário já votou nesta rodada -->
+        <div id="user-voted-alert" class="vote-success-alert" style="display: none;">
+          <h3>✅ Seu voto foi computado com sucesso!</h3>
+          <p>O seu voto é estritamente secreto e foi registrado com segurança. Aguarde o secretário encerrar a votação e divulgar o resultado.</p>
+        </div>
+
+        <!-- Área de Votação (Candidatos Oficiais Aprovados) -->
+        <div id="voting-candidates-section" style="display: none;">
+          <h3 style="margin-bottom: 12px; font-size: 1.05rem; color: var(--iasd-blue-dark);">
+            Escolha uma opção de voto abaixo:
+          </h3>
+          <div class="candidates-grid" id="candidates-vote-grid">
+            <!-- Injetado via Javascript -->
+          </div>
+        </div>
+
+        <!-- Resultado Apurado da Votação -->
+        <div id="voting-results-section" class="results-card" style="display: none;">
+          <h3 style="font-size: 1.15rem; color: var(--iasd-blue-dark); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <span>📊</span> Resultado Apurado da Votação
+          </h3>
+          <div id="results-verdict-banner" class="status-banner" style="margin-bottom: 16px;">
+            <!-- Veredito (Eleito, 2º Turno, etc.) -->
+          </div>
+          <div id="results-ranking-list">
+            <!-- Ranking de votos -->
+          </div>
+
+          <!-- Ações do Secretário/Pastor nos resultados -->
+          <div class="secretary-actions-bar" id="result-control-actions" style="display: none; margin-top: 20px;">
+            <button class="btn-gold" id="btn-confirm-election" style="display: none;">
+              ✅ Confirmar e Gravar Eleito na Ata
+            </button>
+            <button class="btn-primary" id="btn-start-round-2" style="display: none;">
+              🔁 Iniciar 2º Turno Agora
+            </button>
+            <button class="btn-secondary" id="btn-pastor-tie-break-trigger" style="display: none;">
+              ⚖️ Desempate Pastoral (Voto de Minerva)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. ABA: LISTA OFICIAL DE MEMBROS - CONSULTA E GESTÃO -->
+    <section id="tab-membros" class="tab-panel" style="display: none;">
+      <div class="voting-live-card">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+          <div>
+            <h2 style="font-size: 1.3rem; color: var(--iasd-blue-dark);">📖 Lista Oficial de Membros da Igreja</h2>
+            <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+              IASD Vila Edna • Associação Paulista Sudeste • <strong id="membros-total-counter">77 Membros</strong>
+            </p>
+          </div>
+          <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+            <!-- BOTÃO: ADICIONAR NOVO MEMBRO NA LISTA -->
+            <button class="btn-primary" id="btn-open-modal-add-church-member" style="font-size: 0.85rem; padding: 8px 14px; display: inline-flex; align-items: center; gap: 6px;">
+              <span>➕</span> Adicionar Novo Membro
+            </button>
+            <button class="btn-secondary" id="btn-restore-church-members" style="font-size: 0.8rem; padding: 8px 12px; display: none;" title="Restaurar a lista original completa">
+              🔄 Restaurar 77 Membros
+            </button>
+            <div style="background: var(--iasd-gold-light); border: 1px solid var(--iasd-gold); border-radius: var(--radius-sm); padding: 8px 14px; font-size: 0.82rem; color: #78350f;">
+              ⚠️ Máximo de 2 cargos por membro
+            </div>
+          </div>
+        </div>
+
+        <!-- Barra de Busca e Filtros -->
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
+          <input type="text" id="input-search-members" class="form-input" placeholder="🔍 Digitar nome para pesquisar membro..." style="flex: 1; min-width: 260px;">
+        </div>
+
+        <div class="member-filters-bar">
+          <button class="filter-chip active" data-filter="all" id="chip-filter-all">Todos</button>
+          <button class="filter-chip" data-filter="available" id="chip-filter-available">Disponíveis (0 cargos)</button>
+          <button class="filter-chip" data-filter="warning" id="chip-filter-warning">Com 1 Cargo (Pode +1)</button>
+          <button class="filter-chip" data-filter="limit" id="chip-filter-limit">Limite Atingido (2 cargos)</button>
+        </div>
+
+        <!-- Grade de Membros -->
+        <div class="members-grid" id="members-cards-grid">
+          <!-- Injetado dinamicamente -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. ABA: PAINEL DO SECRETÁRIO (Controle Operacional) -->
+    <section id="tab-secretario" class="tab-panel" style="display: none;">
+      <div class="secretary-control-grid">
+        
+        <!-- Coluna da Esquerda: Lista dos 23 Cargos -->
+        <div class="cargos-sidebar-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+            <h3 style="font-size: 1rem; color: var(--iasd-blue-dark); margin: 0;">Pauta de Cargos (IASD)</h3>
+            <div style="display: flex; gap: 6px;">
+              <button class="btn-secondary" id="btn-open-custom-cargo-modal" style="font-size: 0.72rem; padding: 4px 8px;" title="Adicionar cargo personalizado à pauta">+ Cargo</button>
+              <button class="btn-danger btn-open-reset-modal" style="font-size: 0.72rem; padding: 4px 8px; background: #fee2e2; border-color: #fca5a5; color: #991b1b; font-weight: 700;" title="Zerar todos os testes e iniciar a comissão do zero">🔄 Iniciar do Zero</button>
+            </div>
+          </div>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">
+            Clique em qualquer cargo para colocar em pauta:
+          </p>
+          <div class="cargos-list-container" id="secretary-cargos-list">
+            <!-- Injetado dinamicamente -->
+          </div>
+        </div>
+
+        <!-- Coluna da Direita: Operação do Cargo Ativo -->
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+          
+          <div class="voting-live-card" style="margin-bottom: 0;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px;">
+              <div>
+                <span class="current-cargo-badge" id="sec-active-badge">CARGO SELECIONADO</span>
+                <h2 class="current-cargo-title" id="sec-active-title">Nenhum cargo em pauta</h2>
+                <p id="sec-active-type-desc" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;"></p>
+              </div>
+              <div id="sec-status-tag" class="cargo-status-tag tag-pending">Pendente</div>
+            </div>
+
+            <!-- Campo especial para Ancionato: Definir quantidade de anciãos -->
+            <div id="sec-ancionato-config-box" style="display: none; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-sm); padding: 12px; margin-bottom: 16px;">
+              <label class="form-label" style="color: #1e40af;">Quantidade de Anciãos a serem eleitos:</label>
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <input type="number" id="sec-input-anciaos-count" class="form-input" style="max-width: 120px;" min="1" max="20" value="3">
+                <button class="btn-secondary" id="btn-save-anciaos-count">Definir Quantidade</button>
+                <span style="font-size: 0.8rem; color: #1e3a8a;">(Os mais votados serão eleitos Anciãos da igreja)</span>
+              </div>
+            </div>
+
+            <!-- VOTO SECRETO DO SECRETÁRIO (QUANDO VOTAÇÃO ESTÁ ABERTA) -->
+            <div id="sec-quick-vote-card" style="display: none; background: #ecfdf5; border: 2.5px solid #10b981; border-radius: var(--radius-md); padding: 18px; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15);">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                <h4 style="font-size: 1.05rem; color: #065f46; font-weight: 800;">🗳️ Seu Voto Secreto como Membro da Comissão:</h4>
+                <span style="font-size: 0.78rem; background: #d1fae5; color: #065f46; padding: 3px 10px; border-radius: 12px; font-weight: 800; text-transform: uppercase;">Voto Sigiloso</span>
+              </div>
+              <div id="sec-quick-vote-status" style="font-size: 0.9rem; color: #047857; margin-bottom: 12px; font-weight: 600;">
+                Clique no seu candidato abaixo para registrar seu voto:
+              </div>
+              <div id="sec-quick-vote-candidates" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px;">
+                <!-- Botões de candidatos injetados dinamicamente -->
+              </div>
+            </div>
+
+            <!-- STATUS DA RODADA DE INDICAÇÕES (1 POR MEMBRO) -->
+            <div id="sec-round-indications-box" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+              <div>
+                <span style="font-size: 0.85rem; font-weight: 700; color: var(--iasd-blue-dark);">
+                  📌 Regra de Indicações: 1 nome por membro neste cargo
+                </span>
+                <div style="font-size: 0.8rem; color: #475569; margin-top: 2px;">
+                  Progresso: <strong id="sec-indications-count">0</strong> de <strong id="sec-total-members-count">0</strong> membros já indicaram.
+                </div>
+              </div>
+              <button type="button" class="btn-secondary" id="btn-sec-reset-indications-round" style="font-size: 0.8rem; padding: 6px 12px;" title="Permite que os membros indiquem mais um nome caso necessário">
+                🔄 Liberar Nova Rodada (+1 Indicação)
+              </button>
+            </div>
+
+            <!-- Adicionar Indicação Manual Direta pelo Secretário -->
+            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 18px;" id="sec-manual-box-container">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                <h4 style="font-size: 0.95rem; color: var(--iasd-blue-dark);">Indicação Manual Direta (Com Apoio do Plenário):</h4>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Autocompleta membros</span>
+              </div>
+
+              <div style="display: flex; gap: 8px;">
+                <input type="text" id="sec-input-candidate-name" class="form-input" list="datalist-church-members" placeholder="Digite o nome com apoio para incluir na votação..." style="flex: 1;" autocomplete="off">
+                <datalist id="datalist-church-members"></datalist>
+                <button class="btn-gold" id="btn-add-candidate" style="white-space: nowrap;">+ Incluir Nome Aprovado</button>
+              </div>
+
+              <!-- ALERTA UNIFICADO DE INDICAÇÃO RECEBIDA DO PLENÁRIO COM VOTAÇÃO DE APOIO -->
+              <div id="sec-indication-direct-alert" style="display: none; margin-top: 14px; background: #fffbeb; border: 2.5px solid #f59e0b; border-radius: var(--radius-md); padding: 16px; animation: pulseGlow 1.8s infinite;">
+                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
+                  <div style="flex: 1; min-width: 260px;">
+                    <span style="background: var(--warning); color: #000; font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-transform: uppercase;">
+                      🔔 INDICAÇÃO RECEBIDA DO PLENÁRIO
+                    </span>
+                    <div style="font-size: 1.35rem; font-weight: 900; color: var(--iasd-blue-dark); margin: 6px 0 2px 0;" id="sec-direct-cand-name">Nome do Irmão</div>
+                    <div style="font-size: 0.85rem; color: #92400e;" id="sec-direct-sug-author">Sugerido por: Membro • Pastor perguntando apoio ao plenário</div>
+                    
+                    <!-- Nota da Pesquisa Prévia do Candidato (Secretário) -->
+                    <div id="sec-direct-survey-notice" style="display: none; margin-top: 8px;" class="suggestion-survey-alert"></div>
+                    
+                    <!-- Placar de Apoios em tempo real -->
+                    <div style="margin-top: 8px; font-size: 0.85rem; font-weight: 700; color: #78350f; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                      <span style="background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 6px;">👍 <strong id="sec-direct-sim-count">0</strong> apoiaram</span>
+                      <span style="background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 6px;">👎 <strong id="sec-direct-nao-count">0</strong> contrários</span>
+                      <span style="font-size: 0.78rem; color: #a16207;">(<span id="sec-direct-total-votes">0</span> de <span id="sec-direct-eligible">0</span> votaram)</span>
+                    </div>
+
+                    <!-- Voto de Apoio do Próprio Secretário -->
+                    <div id="sec-my-support-vote-box" style="margin-top: 10px; padding: 8px 12px; background: rgba(0,0,0,0.04); border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 8px;">
+                      <span style="font-size: 0.82rem; font-weight: 800; color: var(--iasd-blue-dark);">Seu voto de apoio:</span>
+                      <button type="button" class="btn-secondary" id="btn-sec-support-sim" style="font-size: 0.8rem; padding: 4px 10px; background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 700;">👍 Eu Apoio</button>
+                      <button type="button" class="btn-secondary" id="btn-sec-support-nao" style="font-size: 0.8rem; padding: 4px 10px; background: #fee2e2; border-color: #fca5a5; color: #991b1b; font-weight: 700;">👎 Não Apoio</button>
+                      <span id="sec-my-support-vote-tag" style="font-size: 0.8rem; font-weight: 700; color: #047857; margin-left: 6px;"></span>
+                    </div>
+                  </div>
+
+                  <div style="display: flex; flex-direction: column; gap: 8px; min-width: 180px;">
+                    <button type="button" class="btn-primary" id="btn-sec-direct-approve" style="background: #059669; padding: 12px 18px; font-weight: 800; font-size: 0.92rem; white-space: nowrap;">
+                      ✅ Aceitar (Com Apoio)
+                    </button>
+                    <button type="button" class="btn-secondary" id="btn-sec-direct-reject" style="padding: 10px 18px; font-weight: 800; font-size: 0.88rem; white-space: nowrap;">
+                      ❌ Sem Apoio
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div id="sec-candidate-preview-box" style="display: none; margin-top: 10px; padding: 10px; border-radius: var(--radius-sm); font-size: 0.85rem;"></div>
+
+              <!-- Lista de Candidatos Oficiais Aprovados com Apoio -->
+              <div style="margin-top: 14px;">
+                <h5 style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Nomes com Apoio Aprovados para a Votação:</h5>
+                <div id="sec-candidates-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+                  <!-- Tags de candidatos -->
+                </div>
+              </div>
+            </div>
+
+            <!-- Anotações e Observações da Ata -->
+            <div class="form-group">
+              <label class="form-label" for="sec-cargo-notes">
+                📝 Anotações do Secretário (Observações, se aceitou o cargo, etc.):
+              </label>
+              <textarea id="sec-cargo-notes" class="form-textarea" rows="2" placeholder="Ex: Irmão aceitou o chamado com prontidão."></textarea>
+              <button class="btn-secondary" id="btn-save-cargo-notes" style="margin-top: 6px; font-size: 0.85rem; padding: 6px 12px;">Salvar Anotação</button>
+            </div>
+
+            <!-- Botões de Ação do Secretário -->
+            <div class="secretary-actions-bar">
+              <button class="btn-primary" id="sec-btn-start-voting" style="flex: 1; padding: 14px;">
+                🗳️ Iniciar Votação Oficial
+              </button>
+              <button class="btn-danger" id="sec-btn-close-voting" style="flex: 1; padding: 14px; display: none;">
+                ⏹️ Encerrar e Apurar Votos
+              </button>
+            </div>
+
+            <!-- Indicador de Votantes em tempo real (Sigiloso) -->
+            <div id="sec-voters-audit-box" style="margin-top: 20px; padding: 12px; background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.85rem;">
+              <strong>Presença & Votos Computados (Voto Secreto):</strong>
+              <div id="sec-voters-list-tags" style="display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;"></div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- 5. ABA: ATA & ELEITOS (Pronto para impressão / PDF) -->
+    <section id="tab-ata" class="tab-panel" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;" class="no-print">
+        <div>
+          <h2 style="font-size: 1.3rem; color: var(--iasd-blue-dark);">Ata Oficial da Comissão de Nomeações</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Relatório dos líderes eleitos para aprovação em assembleia da igreja.</p>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-danger btn-open-reset-modal" id="btn-ata-reset-session" style="display: none; padding: 8px 14px; font-size: 0.85rem; font-weight: 700; background: #fee2e2; border-color: #fca5a5; color: #991b1b; align-items: center; gap: 6px;" title="Limpar todos os testes e iniciar a comissão oficial do zero">
+            <span>🔄</span> Iniciar Nova Comissão do Zero
+          </button>
+          <button class="btn-gold" onclick="window.print();" style="display: flex; align-items: center; gap: 8px;">
+            <span>🖨️</span> Imprimir Ata / Salvar em PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="ata-container" id="ata-print-document">
+        <div class="ata-header">
+          <div style="font-size: 32px; margin-bottom: 8px;">⛪</div>
+          <h2>IGREJA ADVENTISTA DO SÉTIMO DIA</h2>
+          <h3 style="font-size: 1.1rem; color: #475569; font-weight: 600; margin-top: 4px;">
+            RELATÓRIO OFICIAL DA COMISSÃO DE NOMEAÇÕES
+          </h3>
+          <p style="font-size: 0.9rem; color: #64748b; margin-top: 6px;">
+            IASD Vila Edna • Associação Paulista Sudeste | Data: <span id="ata-meeting-date">--/--/----</span>
+          </p>
+        </div>
+
+        <table class="ata-table">
+          <thead>
+            <tr>
+              <th style="width: 35%;">Departamento / Cargo</th>
+              <th style="width: 40%;">Líder(es) Eleito(s) & Equipe</th>
+              <th style="width: 25%;">Observações da Comissão</th>
+            </tr>
+          </thead>
+          <tbody id="ata-table-body"></tbody>
+        </table>
+
+        <div class="ata-signatures">
+          <div>
+            <div class="signature-line" id="ata-sig-pastor">Pastor Presidente</div>
+          </div>
+          <div>
+            <div class="signature-line" id="ata-sig-secretario">Secretário(a) da Comissão</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. ABA: MEMBROS DA COMISSÃO & QUÓRUM (Gestão de Acessos) -->
+    <section id="tab-usuarios" class="tab-panel" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+        <div>
+          <h2 style="font-size: 1.3rem; color: var(--iasd-blue-dark);">Membros da Comissão & Acessos</h2>
+          <p style="font-size: 0.85rem; color: var(--text-muted);">Gerenciamento dos membros votantes e credenciais de login.</p>
+        </div>
+        <button class="btn-primary" id="btn-modal-add-user" style="max-width: 200px;">+ Novo Membro Votante</button>
+      </div>
+
+      <div class="results-card">
+        <table class="ata-table">
+          <thead>
+            <tr>
+              <th>Nome Completo</th>
+              <th>Nome de Usuário (Login)</th>
+              <th>Papel / Função</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <tbody id="users-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 7. ABA: ADMINISTRAÇÃO PASTORAL (Configurações do Pastor) -->
+    <section id="tab-config" class="tab-panel" style="display: none;">
+      <div class="voting-live-card">
+        <h2 style="font-size: 1.3rem; color: var(--iasd-blue-dark); margin-bottom: 8px;">
+          ⚙️ Painel do Pastor (Administração Geral)
+        </h2>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+          Configurações gerais da reunião da comissão de nomeações.
+        </p>
+
+        <form id="form-meeting-info" style="max-width: 500px; margin-bottom: 30px;">
+          <div class="form-group">
+            <label class="form-label" for="cfg-church-name">Nome da Igreja / Congregação</label>
+            <input type="text" id="cfg-church-name" class="form-input" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="cfg-meeting-date">Data da Comissão</label>
+            <input type="date" id="cfg-meeting-date" class="form-input" required>
+          </div>
+          <button type="submit" class="btn-primary" style="max-width: 200px;">Salvar Alterações</button>
+        </form>
+
+        <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 24px 0;">
+
+        <div style="background: var(--danger-bg); border: 1px solid #fecaca; border-radius: var(--radius-md); padding: 20px;">
+          <h3 style="color: #991b1b; font-size: 1.1rem; margin-bottom: 6px;">⚠️ Zona de Reinício da Reunião</h3>
+          <p style="color: #7f1d1d; font-size: 0.85rem; margin-bottom: 14px;">
+            Esta opção zera todos os votos, cargos e atas concluídas nesta sessão para iniciar uma nova reunião do zero. Apenas o Pastor tem autorização.
+          </p>
+          <button class="btn-danger" id="btn-reset-entire-meeting">Reiniciar Reunião da Comissão do Zero</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: ADICIONAR NOVO MEMBRO NA LISTA OFICIAL DA IGREJA -->
+  <div id="modal-add-church-member" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <h3 style="font-size: 1.25rem; color: var(--iasd-blue-dark); margin-bottom: 12px;">+ Adicionar Membro à Lista Oficial</h3>
+      <form id="form-add-church-member">
+        <div class="form-group">
+          <label class="form-label">Nome Completo do Membro</label>
+          <input type="text" id="input-new-church-member-name" class="form-input" placeholder="Ex: Irmão Roberto Carlos da Silva" required>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn-secondary" id="modal-church-member-cancel" style="flex: 1;">Cancelar</button>
+          <button type="submit" class="btn-primary" style="flex: 1;">Adicionar Membro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ALERTA DE LIMITE DE 2 CARGOS ATINGIDO -->
+  <div id="modal-candidate-limit-alert" class="modal-overlay" style="display: none;">
+    <div class="limit-alert-card">
+      <div class="limit-alert-icon">⛔</div>
+      <h3 class="limit-alert-title">LIMITE MÁXIMO DE CARGOS ATINGIDO!</h3>
+      <p style="font-size: 1rem; color: var(--text-dark);">
+        O membro <strong id="limit-alert-member-name" style="color: #991b1b; font-size: 1.1rem;">Nome</strong> já atingiu o limite de <strong>2 cargos</strong> nesta comissão:
+      </p>
+
+      <div class="limit-cargos-box">
+        <strong>Cargos já atribuídos a este membro:</strong>
+        <ul id="limit-alert-cargos-list" style="margin-top: 8px; margin-left: 20px; line-height: 1.6;"></ul>
+      </div>
+
+      <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 20px;">
+        💡 <em>De acordo com as diretrizes da Igreja Adventista, nenhum membro deve acumular mais de 2 cargos.</em>
+      </p>
+
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-primary" id="modal-limit-btn-cancel" style="width: 100%; padding: 12px;">
+          Entendido, escolher outro membro
+        </button>
+      </div>
+
+      <div id="pastor-override-box" style="display: none; margin-top: 14px; padding-top: 10px; border-top: 1px dashed #fca5a5; font-size: 0.8rem; text-align: left;">
+        <label style="color: #991b1b; cursor: pointer; display: flex; align-items: center; gap: 6px;">
+          <input type="checkbox" id="chk-pastor-bypass-limit">
+          <strong>(Apenas Pastor):</strong> Autorização extraordinária da comissão para indicar mesmo assim.
+        </label>
+        <button class="btn-danger" id="btn-force-add-candidate" style="display: none; margin-top: 8px; width: 100%; font-size: 0.85rem;">
+          Indicar Excepcionalmente com Autorização
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAR VOTO -->
+  <div id="modal-confirm-vote" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <h3 style="font-size: 1.25rem; color: var(--iasd-blue-dark); margin-bottom: 12px;">Confirmar seu Voto</h3>
+      <p style="font-size: 0.95rem; margin-bottom: 16px;">
+        Você confirma seu voto secreto em:
+      </p>
+      <div style="background: var(--iasd-gold-light); border: 2px solid var(--iasd-gold); border-radius: var(--radius-sm); padding: 14px; text-align: center; margin-bottom: 20px;">
+        <h4 id="modal-vote-candidate-name" style="font-size: 1.3rem; color: var(--iasd-blue-dark); font-weight: 800;">Nome do Candidato</h4>
+      </div>
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-secondary" id="modal-btn-cancel-vote" style="flex: 1;">Cancelar</button>
+        <button class="btn-primary" id="modal-btn-execute-vote" style="flex: 1;">Sim, Confirmar Voto</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DESEMPATE PASTORAL (VOTO DE MINERVA NO 2º TURNO) -->
+  <div id="modal-pastor-tie-break" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <h3 style="font-size: 1.25rem; color: var(--iasd-blue-dark); margin-bottom: 8px;">⚖️ Desempate Pastoral (2º Turno)</h3>
+      <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 16px;">
+        O segundo turno resultou em empate exato. Como Pastor e Presidente da comissão, selecione quem será o eleito:
+      </p>
+      <div id="pastor-tie-break-candidates-list" style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;"></div>
+      <button class="btn-secondary" id="modal-pastor-cancel" style="width: 100%;">Fechar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: ADICIONAR NOVO MEMBRO DA COMISSÃO -->
+  <div id="modal-add-user" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <h3 style="font-size: 1.25rem; color: var(--iasd-blue-dark); margin-bottom: 12px;">Adicionar Membro da Comissão</h3>
+      <form id="form-create-user">
+        <div class="form-group">
+          <label class="form-label">Nome Completo</label>
+          <input type="text" id="new-user-fullname" class="form-input" placeholder="Ex: Irmão João da Silva" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Login de Acesso</label>
+          <input type="text" id="new-user-login" class="form-input" placeholder="Ex: joao" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Senha de Acesso</label>
+          <input type="text" id="new-user-password" class="form-input" value="123" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Função / Papel</label>
+          <select id="new-user-role" class="form-select">
+            <option value="membro">Membro da Comissão (Votante)</option>
+            <option value="secretario">Secretário(a)</option>
+            <option value="pastor">Pastor</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn-secondary" id="modal-user-cancel" style="flex: 1;">Cancelar</button>
+          <button type="submit" class="btn-primary" style="flex: 1;">Cadastrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADICIONAR CARGO PERSONALIZADO -->
+  <div id="modal-custom-cargo" class="modal-overlay" style="display: none;">
+    <div class="modal-content">
+      <h3 style="font-size: 1.25rem; color: var(--iasd-blue-dark); margin-bottom: 12px;">+ Adicionar Cargo Personalizado</h3>
+      <form id="form-add-custom-cargo">
+        <div class="form-group">
+          <label class="form-label">Nome do Cargo / Ministério</label>
+          <input type="text" id="custom-cargo-name" class="form-input" placeholder="Ex: Sonoplastia, Clube de Líderes, etc." required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de Votação</label>
+          <select id="custom-cargo-type" class="form-select">
+            <option value="individual">Individual (Diretor / Líder único com regra de 2 votos)</option>
+            <option value="diaconos">Equipe Múltipla (Mais votado é líder e os outros compõem equipe)</option>
+          </select>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 18px;">
+          <button type="button" class="btn-secondary" id="modal-cargo-cancel" style="flex: 1;">Cancelar</button>
+          <button type="submit" class="btn-primary" style="flex: 1;">Adicionar Cargo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PESQUISA DE DONS E MINISTÉRIOS (NOTAS DO SECRETÁRIO) -->
+  <div id="modal-member-survey" class="modal-overlay" style="display: none;">
+    <div class="modal-content" style="max-width: 560px;">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+        <div>
+          <span style="font-size: 0.75rem; font-weight: 800; color: #b45309; background: #fef3c7; padding: 3px 8px; border-radius: 6px; text-transform: uppercase;">
+            📊 Pesquisa de Identificação & Ministérios
+          </span>
+          <h3 id="survey-modal-member-name" style="font-size: 1.25rem; color: var(--iasd-blue-dark); margin-top: 4px;">Nome do Membro</h3>
+        </div>
+        <button type="button" class="btn-close-modal" id="modal-survey-close" style="background: none; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-muted);">✕</button>
+      </div>
+
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
+        Registre os cargos e o nível de atuação com que a pessoa se identifica na pesquisa prévia.
+        <br><strong style="color: #92400e;">⚠️ Nota consultiva:</strong> Mesmo com a nota cadastrada, o nome precisa passar pela indicação e votação de apoio do plenário.
+      </p>
+
+      <form id="form-member-survey">
+        <input type="hidden" id="survey-member-name">
+
+        <!-- Opção: Desejo de ser Líder ou Equipe -->
+        <div class="form-group">
+          <label class="form-label" style="font-weight: 700; margin-bottom: 6px;">
+            Preferência de Atuação (Pesquisa):
+          </label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <label style="display: flex; align-items: center; gap: 8px; padding: 10px; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; background: #fff;" id="label-survey-pref-lider">
+              <input type="radio" name="survey-preference-type" value="lider" style="accent-color: var(--iasd-blue-primary);">
+              <div>
+                <div style="font-weight: 700; font-size: 0.88rem; color: #1e3a8a;">👑 Desejo de ser Líder</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Diretoria / Líder de departamento</div>
+              </div>
+            </label>
+
+            <label style="display: flex; align-items: center; gap: 8px; padding: 10px; border: 1.5px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; background: #fff;" id="label-survey-pref-equipe">
+              <input type="radio" name="survey-preference-type" value="equipe" style="accent-color: var(--iasd-blue-primary);">
+              <div>
+                <div style="font-weight: 700; font-size: 0.88rem; color: #047857;">👥 Fazer parte da Equipe</div>
+                <div style="font-size: 0.72rem; color: var(--text-muted);">Membro / Associado da equipe</div>
+              </div>
+            </label>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;">
+            <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; background: #fff;">
+              <input type="radio" name="survey-preference-type" value="ambos" style="accent-color: var(--iasd-blue-primary);">
+              <span style="font-size: 0.82rem; color: #374151;">🤝 Disponível para Ambos</span>
+            </label>
+            <label style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: var(--radius-sm); cursor: pointer; background: #fff;">
+              <input type="radio" name="survey-preference-type" value="" checked style="accent-color: var(--iasd-blue-primary);">
+              <span style="font-size: 0.82rem; color: #6b7280;">⚪ Não informado / Neutro</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Cargos/Ministérios que a pessoa se identifica -->
+        <div class="form-group" style="margin-top: 14px;">
+          <label class="form-label" for="survey-preferred-roles" style="font-weight: 700;">
+            Cargos / Ministérios de Identificação:
+          </label>
+          <input type="text" id="survey-preferred-roles" class="form-input" placeholder="Ex: Ancionato, Ministério Pessoal, Sonoplastia...">
+          <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 6px; margin-bottom: 4px;">Clique para preencher rápido:</div>
+          <div style="display: flex; flex-wrap: wrap; gap: 5px;" id="survey-quick-tags-container">
+            <button type="button" class="survey-quick-tag" data-tag="Ancionato">Ancionato</button>
+            <button type="button" class="survey-quick-tag" data-tag="Secretaria">Secretaria</button>
+            <button type="button" class="survey-quick-tag" data-tag="Tesouraria">Tesouraria</button>
+            <button type="button" class="survey-quick-tag" data-tag="Diaconato">Diaconato</button>
+            <button type="button" class="survey-quick-tag" data-tag="Ministério Pessoal">Min. Pessoal</button>
+            <button type="button" class="survey-quick-tag" data-tag="Escola Sabatina">Escola Sabatina</button>
+            <button type="button" class="survey-quick-tag" data-tag="Ministério Jovem">Min. Jovem</button>
+            <button type="button" class="survey-quick-tag" data-tag="Desbravadores">Desbravadores</button>
+            <button type="button" class="survey-quick-tag" data-tag="Aventureiros">Aventureiros</button>
+            <button type="button" class="survey-quick-tag" data-tag="Música">Música</button>
+            <button type="button" class="survey-quick-tag" data-tag="Comunicação / Áudio">Comunicação / Áudio</button>
+          </div>
+        </div>
+
+        <!-- Observações Adicionais -->
+        <div class="form-group" style="margin-top: 14px;">
+          <label class="form-label" for="survey-notes" style="font-weight: 700;">
+            Anotações do Secretário / Detalhes:
+          </label>
+          <textarea id="survey-notes" class="form-textarea" rows="2" placeholder="Ex: Disponibilidade, formação, aptidão apontada na pesquisa..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-top: 20px;">
+          <button type="button" class="btn-secondary" id="modal-survey-btn-clear" style="padding: 10px; font-size: 0.85rem; color: #991b1b; border-color: #fca5a5;">
+            🗑️ Limpar
+          </button>
+          <button type="button" class="btn-secondary" id="modal-survey-btn-cancel" style="padding: 10px; font-size: 0.85rem; flex: 1;">
+            Cancelar
+          </button>
+          <button type="submit" class="btn-primary" style="padding: 10px; font-size: 0.85rem; flex: 2; font-weight: 800;">
+            💾 Salvar Nota da Pesquisa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: INICIAR SESSÃO DO ZERO (LIMPAR TESTES E REINICIAR) -->
+  <div id="modal-reset-session" class="modal-overlay" style="display: none;">
+    <div class="modal-content" style="max-width: 520px; border-top: 5px solid #dc2626;">
+      <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 14px;">
+        <div style="font-size: 36px;">⚠️</div>
+        <div>
+          <h3 style="font-size: 1.3rem; color: #991b1b; font-weight: 900; margin: 0;">Iniciar Comissão do Zero</h3>
+          <p style="font-size: 0.82rem; color: #7f1d1d; margin: 2px 0 0 0;">Limpeza total de testes para início da eleição oficial única</p>
+        </div>
+      </div>
+      
+      <p style="font-size: 0.92rem; color: #374151; line-height: 1.5; margin-bottom: 14px;">
+        Esta ação <strong>zerará toda a sessão da Comissão de Nomeações</strong>. Como a eleição oficial é realizada apenas uma vez, use esta função para limpar testes prévios antes de começar a votação real:
+      </p>
+
+      <div style="background: #fef2f2; border: 1.5px solid #fecaca; border-radius: var(--radius-sm); padding: 14px; margin-bottom: 18px; font-size: 0.85rem; color: #991b1b;">
+        <ul style="margin: 0; padding-left: 20px; line-height: 1.6;">
+          <li><strong>Zera todos os votos</strong>, apoios e indicações.</li>
+          <li><strong>Todos os 23 cargos</strong> voltam ao status inicial <em>"Pendente"</em>.</li>
+          <li><strong>Limpa a Ata Oficial</strong> de eleitos e histórico de apurações.</li>
+          <li><strong>Restaura os 77 membros</strong> oficiais da igreja.</li>
+          <li><strong>Segunda Tela (Telão)</strong> volta para a tela inicial de recepção da comissão.</li>
+        </ul>
+      </div>
+
+      <div style="margin-bottom: 18px;">
+        <label class="form-label" style="font-weight: 700; color: #374151; font-size: 0.85rem;">
+          Para confirmar a reinicialização, digite <span style="background: #fee2e2; color: #991b1b; padding: 2px 6px; border-radius: 4px; font-family: monospace; font-weight: 900;">ZERAR</span> abaixo:
+        </label>
+        <input type="text" id="input-confirm-reset-text" class="form-input" placeholder="Digite ZERAR para liberar o botão" style="font-weight: 700; text-transform: uppercase;">
+      </div>
+
+      <div style="display: flex; gap: 10px;">
+        <button type="button" class="btn-secondary" id="modal-btn-cancel-reset" style="flex: 1;">Cancelar</button>
+        <button type="button" class="btn-danger" id="modal-btn-execute-reset" style="flex: 1; font-weight: 800; background: #dc2626; opacity: 0.5; cursor: not-allowed;" disabled>
+          🗑️ Sim, Iniciar do Zero
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="js/app.js?v=20261128_02"></script>
+</body>
+</html>

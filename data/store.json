@@ -1,0 +1,368 @@
+{
+  "churchName": "IASD Vila Edna (Associação Paulista Sudeste)",
+  "meetingDate": "2026-11-23",
+  "churchMembers": [
+    "Adriana Ribeiro Da Cruz",
+    "Alexandre Marcos Evangelista Ribeiro",
+    "Alexsia Nascimento Galdino",
+    "Alice de Jesus Silvano",
+    "Ana Claudia Ribeiro de Sousa",
+    "Andre Alexander Soares",
+    "Antonia Andrade Da Silva",
+    "Antonia Dayane Vital De Jesus",
+    "Antonia Gomes Araujo Silva",
+    "Antonio Raimundo Da Silva",
+    "Cassia Iolanda Noronha Santos",
+    "Cicera Mariano Da Silva",
+    "Cleiton dos Santos Silvano",
+    "Cleriston Ferreira Matos",
+    "Creusa Dos Santos Silva Soares",
+    "Darci Rocha de Souza",
+    "Davi Mendes Barbosa da Silva",
+    "David Martins de Melo Pessoa",
+    "Dayane Vieira da Silva Santos",
+    "Dinalva Andrade Da Silva",
+    "Divina Marques dos Santos",
+    "Edjane Souza Menezes Silvano",
+    "Edson Luiz Dias Duarte",
+    "Elaine Mendes Macario de Moraes",
+    "Elisabete Correia dos Santos",
+    "Everton Dos Santos",
+    "Felipe Batista de Souza",
+    "Francieli Verissimo Da Rocha",
+    "Gloria Cristina Ferreira Gomes Matos",
+    "Guilhermina Jaqueline Brito Lopes",
+    "Isaac De Souza Vaz",
+    "Isadora Estrado da Silva",
+    "Ivan Ferreira Matos",
+    "Ivanice Andrade Santana",
+    "Izac Gabriel de Souza Batista",
+    "Jhonne Alves da Silva",
+    "Joao Vitor Dos Santos Nascimento",
+    "Jose Edmilson Gomes da Luz",
+    "Joseane Rodrigues Da Silva Brito",
+    "Josefa De Jesus Souza Santos",
+    "Josefa Maria Vieira de Andrade",
+    "Joselina Pereira Nunes",
+    "Joselito Vicente Santos",
+    "Julia dos Santos Ribeiro",
+    "Leticia Ferreira Gomes Matos",
+    "Lívia Marisa Mendes Barbosa da Silva",
+    "Luís Fernando Dos Santos Lima",
+    "Luiz Carlos Da Rocha Junior",
+    "Maria Aparecida Silva Dias Duarte",
+    "Maria Da Paz Ferreira Vaz",
+    "Maria Das Dores Ranieri",
+    "Maria Do Socorro Ribeiro Gomes",
+    "Maria Gorete Lopes",
+    "Maria Jose Dos Santos",
+    "Maria Mendes Ribeiro Oliveira",
+    "Natali Ferreira Matos",
+    "Nathaly Ribeiro da Silva Massão",
+    "Nayla Correia Costa",
+    "Olavo França de Lima",
+    "Osmarina Rodrigues Da Silva",
+    "Otavio França de Lima",
+    "Pedro Donizetti Ribeiro",
+    "Rodrigo Ferreira Costa",
+    "Rodrigo Silva Massão",
+    "Ronaldo Adriano De Sena Ferreira",
+    "Sueli Izabel Do Nascimento",
+    "Susana Ribeiro Massão",
+    "Telma dos Santos Ribeiro",
+    "Thalissa Silva Teles Meneguini",
+    "Thiago Meneguini da Silva",
+    "Tiago Dos Santos Brito",
+    "Tiffany Ana Ribeiro Da Silva",
+    "Vanessa Aragão Catura",
+    "Vania Prates Dos Santos",
+    "Vera Lucia Correia Costa",
+    "Vera Lucia Dos Santos Brito De Souza",
+    "Yasmin Vlasovas de Lima"
+  ],
+  "cargos": [
+    {
+      "id": "cargo-1",
+      "name": "1. Ancionato",
+      "type": "ancionato",
+      "status": "pending",
+      "notes": "",
+      "targetAnciaosCount": 3
+    },
+    {
+      "id": "cargo-2",
+      "name": "2. Secretaria",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-3",
+      "name": "3. Tesouraria",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-4",
+      "name": "4. Diaconato (Diáconos)",
+      "type": "diaconos",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-5",
+      "name": "5. Diaconato (Diaconisas)",
+      "type": "diaconisas",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-6",
+      "name": "6. Ministério Pessoal",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-7",
+      "name": "7. Escola Sabatina",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-8",
+      "name": "8. Ministério Infantil",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-9",
+      "name": "9. Min. do Adolescente",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-10",
+      "name": "10. Ministério Jovem",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-11",
+      "name": "11. Aventureiros",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-12",
+      "name": "12. Desbravadores",
+      "type": "individual",
+      "status": "completed",
+      "notes": ""
+    },
+    {
+      "id": "cargo-13",
+      "name": "13. Música",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-14",
+      "name": "14. Comunicação",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-15",
+      "name": "15. Audio-Visual",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-16",
+      "name": "16. ASA (Ação Solidária Adventista)",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-17",
+      "name": "17. Saúde",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-18",
+      "name": "18. Família",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-19",
+      "name": "19. Ministério da Mulher",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-20",
+      "name": "20. Terceira Idade",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-21",
+      "name": "21. Recepção",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-22",
+      "name": "22. Patrimônio",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-23",
+      "name": "23. Mordomia",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    }
+  ],
+  "users": [
+    {
+      "username": "pastor",
+      "name": "Pastor (Presidente)",
+      "role": "pastor",
+      "password": "iasd"
+    },
+    {
+      "username": "secretario",
+      "name": "Secretário(a) da Comissão",
+      "role": "secretario",
+      "password": "iasd"
+    },
+    {
+      "username": "membro1",
+      "name": "Membro 01",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro2",
+      "name": "Membro 02",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro3",
+      "name": "Membro 03",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro4",
+      "name": "Membro 04",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro5",
+      "name": "Membro 05",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro6",
+      "name": "Membro 06",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro7",
+      "name": "Membro 07",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro8",
+      "name": "Membro 08",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro9",
+      "name": "Membro 09",
+      "role": "membro",
+      "password": "123"
+    },
+    {
+      "username": "membro10",
+      "name": "Membro 10",
+      "role": "membro",
+      "password": "123"
+    }
+  ],
+  "activeCargoId": null,
+  "activeRound": 1,
+  "sessionStatus": "IDLE",
+  "candidates": [],
+  "currentSuggestion": null,
+  "targetAnciaosCount": 3,
+  "votes": {},
+  "indicationsByCargo": {
+    "cargo-12": {
+      "pastor": "Adriana Ribeiro Da Cruz"
+    }
+  },
+  "lastResult": null,
+  "history": {
+    "cargo-12": {
+      "cargoId": "cargo-12",
+      "cargoName": "12. Desbravadores",
+      "cargoType": "individual",
+      "notes": "",
+      "elected": {
+        "id": "cand_1795895963494_124",
+        "name": "Adriana Ribeiro Da Cruz",
+        "votes": 2
+      },
+      "team": [],
+      "ranking": [
+        {
+          "id": "cand_1795895963494_124",
+          "name": "Adriana Ribeiro Da Cruz",
+          "votes": 2
+        },
+        {
+          "id": "cand_1795895961596_335",
+          "name": "Antonia Dayane Vital De Jesus",
+          "votes": 0
+        },
+        {
+          "id": "cand_1795895982584_963",
+          "name": "Elaine Mendes Macario de Moraes",
+          "votes": 0
+        }
+      ],
+      "completedAt": "28/11/2026, 17:03:22",
+      "round": 1
+    }
+  },
+  "memberSurveys": {}
+}
