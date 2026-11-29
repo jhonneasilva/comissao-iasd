@@ -3,170 +3,245 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Projeção / Segunda Tela - Comissão de Nomeações IASD</title>
+  <title>Projeção Oficial em Plenário - Comissão de Nomeações IASD</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>">
   <style>
+    :root {
+      --bg-telao: #f1f5f9;
+      --card-telao: #ffffff;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --blue-primary: #1e3a8a;
+      --blue-accent: #2563eb;
+      --green-dark: #166534;
+      --green-light: #dcfce7;
+      --red-dark: #991b1b;
+      --red-light: #fee2e2;
+      --amber-dark: #92400e;
+      --amber-light: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
-      background: #061122;
-      color: #f8fafc;
+      background: var(--bg-telao);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
       overflow-x: hidden;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
     }
+
+    /* CABEÇALHO DO TELÃO - CLARO E PROFISSIONAL */
     .telao-header {
-      background: linear-gradient(180deg, rgba(15, 52, 96, 0.9) 0%, rgba(10, 25, 47, 0.8) 100%);
-      border-bottom: 2px solid var(--iasd-gold);
-      padding: 18px 30px;
+      background: #ffffff;
+      border-bottom: 4px solid var(--blue-primary);
+      padding: 16px 36px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
     }
     .telao-brand {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 18px;
     }
     .telao-logo {
-      font-size: 36px;
+      font-size: 40px;
     }
     .telao-title h1 {
-      font-size: 1.5rem;
-      font-weight: 800;
-      color: #fff;
-      letter-spacing: 0.5px;
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--blue-primary);
+      letter-spacing: -0.3px;
     }
     .telao-title p {
-      font-size: 0.95rem;
-      color: var(--iasd-gold);
-      font-weight: 600;
+      font-size: 1rem;
+      color: #b45309;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
     .btn-fullscreen {
-      background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 2px solid #cbd5e1;
+      color: #1e293b;
+      padding: 10px 20px;
+      border-radius: 8px;
       cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
+      font-weight: 800;
+      font-size: 0.95rem;
       transition: all 0.2s;
     }
     .btn-fullscreen:hover {
-      background: var(--iasd-gold);
-      color: #000;
+      background: var(--blue-primary);
+      color: #ffffff;
+      border-color: var(--blue-primary);
     }
+
+    /* CONTAINER PRINCIPAL */
     .telao-container {
       flex: 1;
-      max-width: 1300px;
+      max-width: 1400px;
       width: 100%;
       margin: 0 auto;
-      padding: 30px 20px;
+      padding: 24px;
       display: flex;
       flex-direction: column;
       justify-content: center;
     }
+
+    /* CARD BRANCO DE ALTO CONTRASTE */
     .telao-card {
-      background: rgba(15, 52, 96, 0.35);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: var(--radius-lg);
-      padding: 36px 40px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
-    }
-    .telao-cargo-badge {
-      background: var(--iasd-gold);
-      color: #000;
-      font-weight: 800;
-      font-size: 0.95rem;
-      padding: 6px 16px;
+      background: var(--card-telao);
+      border: 2.5px solid #cbd5e1;
       border-radius: 20px;
+      padding: 40px 48px;
+      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.08);
+    }
+
+    .telao-cargo-badge {
+      background: #eff6ff;
+      color: var(--blue-primary);
+      border: 2px solid #bfdbfe;
+      font-weight: 900;
+      font-size: 1.1rem;
+      padding: 8px 22px;
+      border-radius: 30px;
       display: inline-block;
       text-transform: uppercase;
       margin-bottom: 12px;
+      letter-spacing: 0.5px;
     }
+
     .telao-cargo-name {
-      font-size: 2.4rem;
+      font-size: 3rem;
       font-weight: 900;
-      color: #ffffff;
-      line-height: 1.2;
-      margin-bottom: 20px;
+      color: #0f172a;
+      line-height: 1.15;
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
     }
-    .telao-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 24px;
-      margin-top: 24px;
-    }
-    @media (min-width: 850px) {
-      .telao-grid {
-        grid-template-columns: 1fr 1fr;
-      }
-    }
+
     .telao-box {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: var(--radius-md);
-      padding: 20px 24px;
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 24px 28px;
+      margin-top: 20px;
     }
+
     .telao-box-title {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: var(--iasd-gold);
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--blue-primary);
       display: flex;
       align-items: center;
-      gap: 10px;
-      margin-bottom: 14px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-      padding-bottom: 8px;
+      gap: 12px;
+      margin-bottom: 18px;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 12px;
     }
+
+    /* NOMES APROVADOS (LISTA CLARA E NÍTIDA) */
     .telao-name-tag {
-      background: rgba(255, 255, 255, 0.12);
-      border-left: 4px solid var(--success);
-      padding: 12px 18px;
-      border-radius: var(--radius-sm);
-      margin-bottom: 10px;
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: #fff;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-left: 6px solid #10b981;
+      padding: 16px 24px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: #0f172a;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
+
+    /* DESTAQUE DE INDICAÇÃO EM ANÁLISE / PEDIDO DE APOIO */
     .telao-sugestao-highlight {
-      background: rgba(245, 158, 11, 0.2);
-      border: 2px solid var(--warning);
-      padding: 24px;
-      border-radius: var(--radius-md);
+      background: #fffbeb;
+      border: 3.5px solid #f59e0b;
+      padding: 30px;
+      border-radius: 18px;
       text-align: center;
-      animation: pulseGlow 1.8s infinite;
-      margin-bottom: 20px;
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.18);
+      margin-bottom: 24px;
     }
-    .quorum-pulse {
-      font-size: 2.2rem;
+
+    .candidate-highlight-name {
+      font-size: 3.2rem;
       font-weight: 900;
-      color: var(--iasd-gold);
-      text-align: center;
-      margin: 20px 0;
+      color: #0f172a;
+      margin: 12px 0 8px 0;
+      line-height: 1.1;
+      text-transform: uppercase;
+      letter-spacing: -0.5px;
     }
+
+    /* VOTAÇÃO ABERTA / PULSE */
     .voting-live-pulse {
-      background: rgba(16, 185, 129, 0.15);
-      border: 2px solid var(--success);
-      padding: 24px;
-      border-radius: var(--radius-md);
+      background: #f0fdf4;
+      border: 3.5px solid #16a34a;
+      padding: 36px 28px;
+      border-radius: 20px;
       text-align: center;
-      animation: pulseGlow 2s infinite;
+      box-shadow: 0 8px 30px rgba(22, 163, 74, 0.15);
     }
-    @keyframes pulseGlow {
-      0% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.2); }
-      50% { box-shadow: 0 0 25px rgba(245, 158, 11, 0.5); }
-      100% { box-shadow: 0 0 10px rgba(245, 158, 11, 0.2); }
+
+    .quorum-pulse {
+      font-size: 2.8rem;
+      font-weight: 900;
+      color: #0f172a;
+      text-align: center;
+      margin: 16px 0;
+      line-height: 1.2;
+    }
+
+    .badge-support-yes {
+      background: #dcfce7;
+      color: #166534;
+      border: 2.5px solid #86efac;
+      padding: 10px 28px;
+      border-radius: 30px;
+      font-weight: 900;
+      font-size: 1.35rem;
+    }
+
+    .badge-support-no {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 2.5px solid #fca5a5;
+      padding: 10px 28px;
+      border-radius: 30px;
+      font-weight: 900;
+      font-size: 1.35rem;
+    }
+
+    .badge-support-total {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      border: 2.5px solid #c7d2fe;
+      padding: 10px 24px;
+      border-radius: 30px;
+      font-weight: 800;
+      font-size: 1.2rem;
     }
   </style>
 </head>
 <body>
 
+  <!-- CABEÇALHO -->
   <header class="telao-header">
     <div class="telao-brand">
       <div class="telao-logo">⛪</div>
@@ -175,29 +250,31 @@
         <p>Comissão de Nomeações • Projeção Oficial em Plenário</p>
       </div>
     </div>
-    <div style="display: flex; align-items: center; gap: 12px;">
-      <span style="font-size: 0.85rem; color: #94a3b8;" id="telao-clock">--:--:--</span>
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <span style="font-size: 1.15rem; font-weight: 800; color: #1e3a8a; background: #f1f5f9; padding: 6px 14px; border-radius: 8px; border: 1.5px solid #cbd5e1;" id="telao-clock">--:--:--</span>
       <button class="btn-fullscreen" onclick="toggleFullScreen()">⛶ Tela Cheia</button>
     </div>
   </header>
 
-  <div id="telao-audio-hint" onclick="unlockAudio()" style="background: rgba(245, 158, 11, 0.15); border-bottom: 1px solid rgba(245, 158, 11, 0.3); color: #fde68a; padding: 6px 16px; text-align: center; font-size: 0.85rem; cursor: pointer; display: block;">
+  <!-- AVISO DE SOM / CLIQUE -->
+  <div id="telao-audio-hint" onclick="unlockAudio()" style="background: #fef3c7; border-bottom: 2px solid #fde68a; color: #92400e; padding: 8px 16px; text-align: center; font-size: 0.95rem; font-weight: 700; cursor: pointer; display: block;">
     🔔 <em>Clique em qualquer lugar da tela para habilitar o sinal sonoro (BIP) das indicações.</em>
   </div>
 
+  <!-- CONTEÚDO PRINCIPAL (CARD BRANCO COM LETRAS ESCURAS LEGÍVEIS) -->
   <main class="telao-container">
     <div class="telao-card" id="telao-card-content">
-      <div style="text-align: center; padding: 40px 20px;">
-        <div style="font-size: 54px; margin-bottom: 16px;">⛪</div>
-        <h2 style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 12px;">
+      <div style="text-align: center; padding: 50px 20px;">
+        <div style="font-size: 64px; margin-bottom: 16px;">⛪</div>
+        <h2 style="font-size: 2.6rem; font-weight: 900; color: #0f172a; margin-bottom: 14px;">
           Comissão de Nomeações em Sessão
         </h2>
-        <p style="font-size: 1.15rem; color: var(--iasd-gold); font-weight: 600; margin-bottom: 30px;">
-          Carregando informações da sessão da comissão...
+        <p style="font-size: 1.35rem; color: #1e3a8a; font-weight: 800; margin-bottom: 34px;">
+          Aguardando o próximo cargo da pauta pelo Pastor / Secretário...
         </p>
-        <div style="max-width: 650px; margin: 0 auto; background: rgba(255,255,255,0.05); padding: 20px 26px; border-radius: var(--radius-md); border-left: 4px solid var(--iasd-gold); font-style: italic; color: #cbd5e1; font-size: 1.05rem;">
+        <div style="max-width: 750px; margin: 0 auto; background: #f8fafc; padding: 24px 30px; border-radius: 14px; border: 2px solid #cbd5e1; border-left: 6px solid #1e3a8a; font-style: italic; color: #1e293b; font-size: 1.15rem; line-height: 1.6;">
           "Procurai, pois, irmãos, dentre vós, homens de boa reputação, cheios do Espírito Santo e de sabedoria, aos quais encarreguemos deste serviço."<br>
-          <strong style="display: block; margin-top: 8px; color: #fff; font-style: normal;">— Atos 6:3</strong>
+          <strong style="display: block; margin-top: 10px; color: #0f172a; font-style: normal; font-weight: 900;">— Atos 6:3</strong>
         </div>
       </div>
     </div>
@@ -266,7 +343,8 @@
     // Relógio ao vivo
     setInterval(() => {
       const now = new Date();
-      document.getElementById('telao-clock').textContent = now.toLocaleTimeString('pt-BR');
+      const elClock = document.getElementById('telao-clock');
+      if (elClock) elClock.textContent = now.toLocaleTimeString('pt-BR');
     }, 1000);
 
     // Conectar à sala do telão
@@ -297,7 +375,8 @@
       if (!appState) return;
 
       if (appState.churchName) {
-        document.getElementById('telao-church-name').textContent = appState.churchName;
+        const elChurch = document.getElementById('telao-church-name');
+        if (elChurch) elChurch.textContent = appState.churchName;
       }
 
       const card = document.getElementById('telao-card-content');
@@ -307,17 +386,17 @@
       // 1. ESTADO: IDLE (Aguardando)
       if (!cargo || status === 'IDLE') {
         card.innerHTML = `
-          <div style="text-align: center; padding: 40px 20px;">
-            <div style="font-size: 54px; margin-bottom: 16px;">⛪</div>
-            <h2 style="font-size: 2.2rem; font-weight: 800; color: #fff; margin-bottom: 12px;">
+          <div style="text-align: center; padding: 50px 20px;">
+            <div style="font-size: 64px; margin-bottom: 16px;">⛪</div>
+            <h2 style="font-size: 2.6rem; font-weight: 900; color: #0f172a; margin-bottom: 14px;">
               Comissão de Nomeações em Sessão
             </h2>
-            <p style="font-size: 1.15rem; color: var(--iasd-gold); font-weight: 600; margin-bottom: 30px;">
+            <p style="font-size: 1.35rem; color: #1e3a8a; font-weight: 800; margin-bottom: 34px;">
               Aguardando o próximo cargo da pauta...
             </p>
-            <div style="max-width: 650px; margin: 0 auto; background: rgba(255,255,255,0.05); padding: 20px 26px; border-radius: var(--radius-md); border-left: 4px solid var(--iasd-gold); font-style: italic; color: #cbd5e1; font-size: 1.05rem;">
+            <div style="max-width: 750px; margin: 0 auto; background: #f8fafc; padding: 24px 30px; border-radius: 14px; border: 2px solid #cbd5e1; border-left: 6px solid #1e3a8a; font-style: italic; color: #1e293b; font-size: 1.15rem; line-height: 1.6;">
               "Procurai, pois, irmãos, dentre vós, homens de boa reputação, cheios do Espírito Santo e de sabedoria, aos quais encarreguemos deste serviço."<br>
-              <strong style="display: block; margin-top: 8px; color: #fff; font-style: normal;">— Atos 6:3</strong>
+              <strong style="display: block; margin-top: 10px; color: #0f172a; font-style: normal; font-weight: 900;">— Atos 6:3</strong>
             </div>
           </div>
         `;
@@ -343,24 +422,24 @@
           if (currentSug.survey && (currentSug.survey.preferenceType || currentSug.survey.preferredRoles || currentSug.survey.notes)) {
             const surv = currentSug.survey;
             let prefTxt = '🤝 Disponível para Líder ou Equipe';
-            let prefColor = '#fde047';
+            let prefBadgeStyle = 'background: #fef9c3; color: #854d0e; border: 2px solid #fde047;';
             if (surv.preferenceType === 'lider') {
               prefTxt = '👑 Desejo de ser Líder';
-              prefColor = '#93c5fd';
+              prefBadgeStyle = 'background: #dbeafe; color: #1e40af; border: 2px solid #93c5fd;';
             } else if (surv.preferenceType === 'equipe') {
               prefTxt = '👥 Fazer parte da Equipe';
-              prefColor = '#86efac';
+              prefBadgeStyle = 'background: #dcfce7; color: #166534; border: 2px solid #86efac;';
             }
             surveyChipHtml = `
-              <div style="max-width: 650px; margin: 12px auto; background: rgba(30, 58, 138, 0.5); border: 1.5px solid rgba(147, 197, 253, 0.5); border-radius: 12px; padding: 12px 18px; text-align: left; font-size: 1rem; color: #f1f5f9; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; flex-wrap: wrap;">
-                  <span style="font-weight: 800; color: #cbd5e1; font-size: 0.88rem; text-transform: uppercase;">📋 Pesquisa Prévia de Identificação:</span>
-                  <span style="font-weight: 800; color: ${prefColor}; font-size: 1.05rem;">${prefTxt}</span>
+              <div style="max-width: 800px; margin: 16px auto; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 16px 22px; text-align: left; font-size: 1.05rem; color: #0f172a; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
+                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
+                  <span style="font-weight: 900; color: #475569; font-size: 0.95rem; text-transform: uppercase;">📋 Identificação Prévia da Pesquisa:</span>
+                  <span style="font-weight: 900; padding: 4px 14px; border-radius: 20px; font-size: 1rem; ${prefBadgeStyle}">${prefTxt}</span>
                 </div>
-                ${surv.preferredRoles ? `<div style="font-size: 1rem; color: #e2e8f0; margin-top: 4px;">📌 <strong>Identificação:</strong> ${surv.preferredRoles}</div>` : ''}
-                ${surv.notes ? `<div style="font-size: 0.88rem; color: #94a3b8; font-style: italic; margin-top: 3px;">💬 ${surv.notes}</div>` : ''}
-                <div style="font-size: 0.8rem; color: #fde68a; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.12); padding-top: 4px;">
-                  <em>(Nota consultiva da pesquisa prévia. Requer votação de apoio do plenário para prosseguir).</em>
+                ${surv.preferredRoles ? `<div style="font-size: 1.05rem; color: #0f172a; margin-top: 6px;">📌 <strong>Cargo de Interesse:</strong> ${surv.preferredRoles}</div>` : ''}
+                ${surv.notes ? `<div style="font-size: 0.95rem; color: #475569; font-style: italic; margin-top: 4px;">💬 ${surv.notes}</div>` : ''}
+                <div style="font-size: 0.85rem; color: #64748b; margin-top: 8px; border-top: 1.5px solid #f1f5f9; padding-top: 6px;">
+                  <em>(Nota consultiva prévia. A comissão de nomeações tem total soberania para deliberar).</em>
                 </div>
               </div>
             `;
@@ -370,48 +449,48 @@
             if (isApproved) {
               // Todos votaram e FOI APOIADO
               sugBannerHtml = `
-                <div class="telao-sugestao-highlight" style="border: 3px solid #10b981; background: rgba(16, 185, 129, 0.2); animation: pulseGlow 1.8s infinite;">
-                  <span style="background: #10b981; color: #fff; font-weight: 900; font-size: 1rem; padding: 6px 22px; border-radius: 20px; text-transform: uppercase;">
+                <div class="telao-sugestao-highlight" style="border: 4px solid #16a34a; background: #f0fdf4;">
+                  <span style="background: #16a34a; color: #fff; font-weight: 900; font-size: 1.15rem; padding: 8px 26px; border-radius: 30px; text-transform: uppercase;">
                     ✅ APOIO CONFIRMADO PELO PLENÁRIO!
                   </span>
-                  <h3 style="font-size: 2.8rem; font-weight: 900; color: #fff; margin: 12px 0 6px 0;">
+                  <h3 class="candidate-highlight-name">
                     👤 ${currentSug.candidateName}
                   </h3>
-                  <p style="font-size: 1.25rem; color: #fde68a; margin-bottom: 8px;">
-                    Sugerido por: <strong style="color: #fff;">${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''}
+                  <p style="font-size: 1.35rem; color: #166534; font-weight: 700; margin-bottom: 12px;">
+                    Sugerido por: <strong>${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''}
                   </p>
                   ${surveyChipHtml}
-                  <div style="margin-top: 16px; display: flex; justify-content: center; gap: 16px; font-size: 1.25rem; font-weight: 800; flex-wrap: wrap;">
-                    <span style="background: #059669; color: #fff; padding: 8px 24px; border-radius: 25px; box-shadow: 0 4px 12px rgba(5,150,105,0.4);">👍 ${simCount} Apoios</span>
-                    <span style="background: #dc2626; color: #fff; padding: 8px 22px; border-radius: 25px; box-shadow: 0 4px 12px rgba(220,38,38,0.4);">👎 ${naoCount} Contrários</span>
-                    <span style="background: rgba(255,255,255,0.2); color: #fff; padding: 8px 22px; border-radius: 25px;">(100% dos membros votaram)</span>
+                  <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                    <span class="badge-support-yes">👍 ${simCount} Apoios</span>
+                    <span class="badge-support-no">👎 ${naoCount} Contrários</span>
+                    <span class="badge-support-total">(100% dos membros votaram)</span>
                   </div>
-                  <p style="font-size: 1.1rem; color: #a7f3d0; margin-top: 16px; font-weight: 700;">
-                    A indicação obteve o apoio do plenário! O Secretário pode confirmar a inclusão na cédula oficial.
+                  <p style="font-size: 1.25rem; color: #15803d; margin-top: 18px; font-weight: 800;">
+                    A indicação obteve apoio da maioria! O Secretário pode confirmar na cédula oficial.
                   </p>
                 </div>
               `;
             } else {
               // Todos votaram e NÃO FOI APOIADO
               sugBannerHtml = `
-                <div class="telao-sugestao-highlight" style="border: 3px solid #ef4444; background: rgba(220, 38, 38, 0.2); animation: pulseGlow 1.8s infinite;">
-                  <span style="background: #ef4444; color: #fff; font-weight: 900; font-size: 1rem; padding: 6px 22px; border-radius: 20px; text-transform: uppercase;">
+                <div class="telao-sugestao-highlight" style="border: 4px solid #dc2626; background: #fef2f2;">
+                  <span style="background: #dc2626; color: #fff; font-weight: 900; font-size: 1.15rem; padding: 8px 26px; border-radius: 30px; text-transform: uppercase;">
                     ❌ NÃO OBTEVE APOIO DO PLENÁRIO
                   </span>
-                  <h3 style="font-size: 2.8rem; font-weight: 900; color: #fff; margin: 12px 0 6px 0;">
+                  <h3 class="candidate-highlight-name">
                     👤 ${currentSug.candidateName}
                   </h3>
-                  <p style="font-size: 1.25rem; color: #fde68a; margin-bottom: 8px;">
-                    Sugerido por: <strong style="color: #fff;">${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''}
+                  <p style="font-size: 1.35rem; color: #991b1b; font-weight: 700; margin-bottom: 12px;">
+                    Sugerido por: <strong>${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''}
                   </p>
                   ${surveyChipHtml}
-                  <div style="margin-top: 16px; display: flex; justify-content: center; gap: 16px; font-size: 1.25rem; font-weight: 800; flex-wrap: wrap;">
-                    <span style="background: #dc2626; color: #fff; padding: 8px 24px; border-radius: 25px; box-shadow: 0 4px 12px rgba(220,38,38,0.4);">👎 ${naoCount} Contrários</span>
-                    <span style="background: #059669; color: #fff; padding: 8px 22px; border-radius: 25px; box-shadow: 0 4px 12px rgba(5,150,105,0.4);">👍 ${simCount} Apoios</span>
-                    <span style="background: rgba(255,255,255,0.2); color: #fff; padding: 8px 22px; border-radius: 25px;">(100% dos membros votaram)</span>
+                  <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                    <span class="badge-support-no">👎 ${naoCount} Contrários</span>
+                    <span class="badge-support-yes">👍 ${simCount} Apoios</span>
+                    <span class="badge-support-total">(100% dos membros votaram)</span>
                   </div>
-                  <p style="font-size: 1.1rem; color: #fca5a5; margin-top: 16px; font-weight: 700;">
-                    A indicação não obteve apoio da maioria. O plenário indicará outro nome.
+                  <p style="font-size: 1.25rem; color: #b91c1c; margin-top: 18px; font-weight: 800;">
+                    A indicação não obteve apoio da maioria. O plenário indicará outro irmão.
                   </p>
                 </div>
               `;
@@ -420,22 +499,22 @@
             // Votação de apoio ainda em andamento
             sugBannerHtml = `
               <div class="telao-sugestao-highlight">
-                <span style="background: var(--warning); color: #000; font-weight: 800; font-size: 0.9rem; padding: 5px 16px; border-radius: 12px; text-transform: uppercase;">
+                <span style="background: #d97706; color: #ffffff; font-weight: 900; font-size: 1.1rem; padding: 6px 22px; border-radius: 20px; text-transform: uppercase;">
                   🔔 PEDIDO DE APOIO EM ANDAMENTO
                 </span>
-                <h3 style="font-size: 2.8rem; font-weight: 900; color: #fff; margin: 10px 0 4px 0;">
+                <h3 class="candidate-highlight-name">
                   👤 ${currentSug.candidateName}
                 </h3>
-                <p style="font-size: 1.25rem; color: #fde68a; margin-bottom: 10px;">
-                  Sugerido por: <strong style="color: #fff;">${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''} • <em>Pastor pergunta: "Temos apoio do plenário para este nome?"</em>
+                <p style="font-size: 1.35rem; color: #92400e; font-weight: 700; margin-bottom: 12px;">
+                  Sugerido por: <strong style="color: #0f172a;">${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''}
                 </p>
                 ${surveyChipHtml}
-                <div style="margin-top: 18px; display: flex; justify-content: center; gap: 16px; font-size: 1.25rem; font-weight: 800; flex-wrap: wrap;">
-                  <span style="background: #059669; color: #fff; padding: 8px 24px; border-radius: 25px; box-shadow: 0 4px 12px rgba(5,150,105,0.3);">👍 ${simCount} apoiaram</span>
-                  <span style="background: #dc2626; color: #fff; padding: 8px 24px; border-radius: 25px; box-shadow: 0 4px 12px rgba(220,38,38,0.3);">👎 ${naoCount} contrários</span>
-                  <span style="background: rgba(255,255,255,0.15); color: #e2e8f0; padding: 8px 22px; border-radius: 25px;">(${totCount} de ${eligCount} membros votaram)</span>
+                <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
+                  <span class="badge-support-yes">👍 ${simCount} apoiaram</span>
+                  <span class="badge-support-no">👎 ${naoCount} contrários</span>
+                  <span class="badge-support-total">(${totCount} de ${eligCount} membros votaram)</span>
                 </div>
-                <p style="font-size: 1.05rem; color: #cbd5e1; margin-top: 14px;">
+                <p style="font-size: 1.2rem; color: #1e293b; margin-top: 16px; font-weight: 800;">
                   ⏳ Membros da comissão votando no celular... (Faltam ${eligCount - totCount} votos)
                 </p>
               </div>
@@ -443,11 +522,11 @@
           }
         } else {
           sugBannerHtml = `
-            <div style="background: rgba(255,255,255,0.06); padding: 18px 24px; border-radius: var(--radius-md); border-left: 4px solid var(--iasd-gold); margin-bottom: 20px;">
-              <h3 style="font-size: 1.2rem; color: var(--iasd-gold); font-weight: 700;">
+            <div style="background: #eff6ff; padding: 24px 30px; border-radius: 16px; border: 2.5px solid #bfdbfe; border-left: 8px solid var(--blue-primary); margin-bottom: 24px;">
+              <h3 style="font-size: 1.5rem; color: var(--blue-primary); font-weight: 900;">
                 👉 Pauta Aberta para Indicações
               </h3>
-              <p style="font-size: 1rem; color: #cbd5e1; margin-top: 4px;">
+              <p style="font-size: 1.2rem; color: #1e293b; margin-top: 6px; font-weight: 600;">
                 Membros da comissão podem clicar em <strong>"Indicar"</strong> ao lado do nome desejado no celular.
               </p>
             </div>
@@ -456,12 +535,14 @@
 
         let approvedHtml = '';
         if (approvedCandidates.length === 0) {
-          approvedHtml = `<p style="color: #94a3b8; font-style: italic;">Nenhum nome com apoio aprovado ainda. Aguardando o secretário registrar os apoios.</p>`;
+          approvedHtml = `<p style="color: #64748b; font-size: 1.15rem; font-style: italic; padding: 12px;">Nenhum nome com apoio aprovado ainda. Aguardando a comissão registrar os apoios.</p>`;
         } else {
           approvedHtml = approvedCandidates.map(c => `
             <div class="telao-name-tag">
               <span>👤 ${c.name}</span>
-              <span style="font-size: 0.8rem; background: #059669; color: #fff; padding: 3px 10px; border-radius: 12px;">COM APOIO CONFIRMADO</span>
+              <span style="font-size: 0.95rem; font-weight: 900; background: #dcfce7; color: #166534; border: 2px solid #86efac; padding: 6px 16px; border-radius: 20px;">
+                COM APOIO CONFIRMADO
+              </span>
             </div>
           `).join('');
         }
@@ -494,34 +575,34 @@
         let votingStatusCardHtml = '';
         if (allVoted) {
           votingStatusCardHtml = `
-            <div class="voting-live-pulse" style="max-width: 800px; margin: 20px auto; border: 3px solid #10b981; background: rgba(16, 185, 129, 0.2);">
-              <h3 style="font-size: 2.2rem; color: #34d399; font-weight: 900; margin-bottom: 8px;">
+            <div class="voting-live-pulse" style="max-width: 900px; margin: 24px auto;">
+              <h3 style="font-size: 2.6rem; color: #15803d; font-weight: 900; margin-bottom: 8px;">
                 ✅ 100% DOS MEMBROS VOTARAM!
               </h3>
-              <p style="font-size: 1.25rem; color: #e2e8f0; margin-bottom: 20px;">
+              <p style="font-size: 1.4rem; color: #1e293b; font-weight: 700; margin-bottom: 24px;">
                 Todos os ${total} membros da comissão registraram seus votos secretos.
               </p>
 
-              <div class="quorum-pulse" style="background: #059669; color: #fff; font-size: 1.3rem;">
+              <div class="quorum-pulse" style="background: #16a34a; color: #ffffff; padding: 14px 28px; border-radius: 16px; font-size: 1.8rem; display: inline-block;">
                 Quórum Completo: ${voted} de ${total} votos computados (100%)
               </div>
 
-              <div style="background: rgba(255,255,255,0.1); border-radius: 12px; height: 18px; width: 100%; overflow: hidden; margin-top: 14px;">
-                <div style="background: #10b981; height: 100%; width: 100%;"></div>
+              <div style="background: #e2e8f0; border-radius: 14px; height: 24px; width: 100%; overflow: hidden; margin-top: 24px;">
+                <div style="background: #16a34a; height: 100%; width: 100%;"></div>
               </div>
 
-              <p style="font-size: 1rem; color: #a7f3d0; margin-top: 16px; font-weight: 700;">
+              <p style="font-size: 1.25rem; color: #166534; margin-top: 20px; font-weight: 800;">
                 O Secretário pode encerrar a votação para apurar o resultado oficial da eleição.
               </p>
             </div>
           `;
         } else {
           votingStatusCardHtml = `
-            <div class="voting-live-pulse" style="max-width: 800px; margin: 20px auto;">
-              <h3 style="font-size: 1.8rem; color: #34d399; font-weight: 800; margin-bottom: 8px;">
-                🗳️ VOTAÇÃO ABERTA!
+            <div class="voting-live-pulse" style="max-width: 900px; margin: 24px auto;">
+              <h3 style="font-size: 2.4rem; color: #166534; font-weight: 900; margin-bottom: 8px;">
+                🗳️ VOTAÇÃO SECRETA ABERTA!
               </h3>
-              <p style="font-size: 1.15rem; color: #e2e8f0; margin-bottom: 20px;">
+              <p style="font-size: 1.35rem; color: #1e293b; font-weight: 700; margin-bottom: 20px;">
                 Membros da comissão, escolham sua opção e confirmem o voto no celular.
               </p>
 
@@ -529,15 +610,15 @@
                 ${voted} de ${total} membros votaram (${percent}%)
               </div>
 
-              <div style="background: rgba(255,255,255,0.1); border-radius: 12px; height: 18px; width: 100%; overflow: hidden; margin-top: 10px;">
-                <div style="background: linear-gradient(90deg, var(--iasd-gold), var(--success)); height: 100%; width: ${percent}%; transition: width 0.4s ease;"></div>
+              <div style="background: #e2e8f0; border-radius: 14px; height: 24px; width: 100%; overflow: hidden; margin-top: 14px;">
+                <div style="background: linear-gradient(90deg, #3b82f6, #16a34a); height: 100%; width: ${percent}%; transition: width 0.4s ease;"></div>
               </div>
 
-              <p style="font-size: 0.95rem; color: #fde68a; margin-top: 14px; font-weight: 600;">
-                ⏳ Aguardando todos os membros da comissão votarem... (Faltam ${total - voted} votos)
+              <p style="font-size: 1.25rem; color: #b45309; margin-top: 18px; font-weight: 800;">
+                ⏳ Aguardando todos os membros votarem... (Faltam ${total - voted} votos)
               </p>
 
-              <p style="font-size: 0.8rem; color: #94a3b8; margin-top: 8px;">
+              <p style="font-size: 1rem; color: #64748b; margin-top: 12px; font-weight: 600;">
                 🔒 O voto é estritamente sigiloso. (O Pastor modera os trabalhos e não vota)
               </p>
             </div>
@@ -563,13 +644,13 @@
           rankingHtml = res.ranking.map((item, idx) => {
             const isWinner = res.isResolved && idx === 0;
             return `
-              <div style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; margin-bottom: 8px; border-radius: var(--radius-sm); background: ${isWinner ? 'rgba(16, 185, 129, 0.2)' : 'rgba(255,255,255,0.06)'}; border: 1px solid ${isWinner ? '#10b981' : 'transparent'};">
-                <div style="display: flex; align-items: center; gap: 12px;">
-                  <span style="font-size: 1.2rem; font-weight: 800; color: var(--iasd-gold);">${idx + 1}º</span>
-                  <span style="font-size: 1.25rem; font-weight: 700; color: #fff;">${item.name}</span>
-                  ${isWinner ? '<span style="font-size: 0.8rem; background: #10b981; color: #fff; padding: 3px 8px; border-radius: 4px; font-weight: 800;">ELEITO(A)</span>' : ''}
+              <div style="display: flex; justify-content: space-between; align-items: center; padding: 18px 24px; margin-bottom: 12px; border-radius: 12px; background: ${isWinner ? '#f0fdf4' : '#ffffff'}; border: 2.5px solid ${isWinner ? '#16a34a' : '#cbd5e1'}; box-shadow: 0 2px 8px rgba(0,0,0,0.04);">
+                <div style="display: flex; align-items: center; gap: 16px;">
+                  <span style="font-size: 1.5rem; font-weight: 900; color: #1e3a8a;">${idx + 1}º</span>
+                  <span style="font-size: 1.6rem; font-weight: 800; color: #0f172a;">${item.name}</span>
+                  ${isWinner ? '<span style="font-size: 0.95rem; background: #16a34a; color: #fff; padding: 6px 14px; border-radius: 20px; font-weight: 900;">ELEITO(A)</span>' : ''}
                 </div>
-                <span style="font-size: 1.2rem; font-weight: 800; color: #fff; background: rgba(255,255,255,0.15); padding: 4px 14px; border-radius: 12px;">${item.votes} votos</span>
+                <span style="font-size: 1.4rem; font-weight: 900; color: #1e3a8a; background: #eff6ff; border: 2px solid #bfdbfe; padding: 6px 20px; border-radius: 20px;">${item.votes} votos</span>
               </div>
             `;
           }).join('');
@@ -577,11 +658,11 @@
 
         card.innerHTML = `
           <div>
-            <span class="telao-cargo-badge">Eleição Concluída • 100% de Participação da Comissão</span>
+            <span class="telao-cargo-badge">Eleição Concluída • 100% de Participação</span>
             <h2 class="telao-cargo-name">${cargo.name}</h2>
 
-            <div style="background: ${res.isResolved ? 'rgba(16, 185, 129, 0.15)' : 'rgba(245, 158, 11, 0.15)'}; border: 2px solid ${res.isResolved ? '#10b981' : '#f59e0b'}; padding: 20px; border-radius: var(--radius-md); margin-bottom: 24px; font-size: 1.2rem; font-weight: 700;">
-              ${res ? res.message : 'Apurando...'}
+            <div style="background: ${res && res.isResolved ? '#f0fdf4' : '#fffbeb'}; border: 3px solid ${res && res.isResolved ? '#16a34a' : '#f59e0b'}; padding: 22px 28px; border-radius: 16px; margin-bottom: 28px; font-size: 1.4rem; font-weight: 800; color: ${res && res.isResolved ? '#166534' : '#92400e'};">
+              ${res ? res.message : 'Apurando resultados...'}
             </div>
 
             <div class="telao-box">

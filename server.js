@@ -208,6 +208,15 @@ function loadData() {
         }
       });
 
+      // REGRA: Todos os usuários precisam trocar a senha no 1º acesso se ainda usam a senha padrão
+      if (state.users) {
+        state.users.forEach(u => {
+          if (u.passwordChanged === undefined) {
+            u.passwordChanged = !(u.password === '123' || u.password === 'iasd');
+          }
+        });
+      }
+
       console.log('✅ Dados carregados com sucesso do banco local.');
     } else {
       saveData();
@@ -423,12 +432,21 @@ function getSanitizedStateForUser(username) {
       pastorNome: 'DIEGO GASPAR BISPO',
       secretarioNome: 'RODRIGO FERREIRA COSTA'
     },
-    commissionMembers: state.users.map(u => ({
-      name: u.name,
-      username: u.username,
-      role: u.role,
-      title: u.role === 'pastor' ? `${u.name} (Presidente)` : (u.role === 'secretario' ? `${u.name} (Secretário)` : u.name)
-    })),
+    commissionMembers: state.users.map(u => {
+      let title = u.name;
+      const lower = u.name.toLowerCase();
+      if (u.role === 'pastor') {
+        title = lower.includes('presidente') ? u.name : `${u.name} (Presidente)`;
+      } else if (u.role === 'secretario') {
+        title = (lower.includes('secretário') || lower.includes('secretaria')) ? u.name : `${u.name} (Secretário)`;
+      }
+      return {
+        name: u.name,
+        username: u.username,
+        role: u.role,
+        title: title
+      };
+    }),
     churchMembersStatus: getChurchMembersWithStatus(),
     cargos: state.cargos.map(c => ({
       ...c,
@@ -612,20 +630,13 @@ io.on('connection', (socket) => {
       return callback && callback({ success: false, message: 'Usuário ou senha incorretos.' });
     }
 
-    // REGRA DE PORTARIA PASTORAL: O Pastor é o presidente. Somente Pastor e Secretário entram antes da liberação.
-    if (!state.isSessionOpen && user.role !== 'pastor' && user.role !== 'secretario') {
-      return callback && callback({
-        success: false,
-        sessionClosed: true,
-        message: '⏳ A Comissão de Nomeações ainda não foi liberada pelo Pastor (Presidente). Aguarde a abertura oficial da reunião para entrar.'
-      });
-    }
-
+    // TODOS os membros podem logar e entrar no sistema (inclusive para definir sua senha pessoal)
     socket.data.user = user;
     socket.join(`role_${user.role}`);
     socket.join(`user_${user.username}`);
 
-    const mustChangePassword = (user.role === 'membro' && user.password === '123');
+    // REGRA: TODOS os logins (pastor, secretário e todos os membros) são solicitados a trocar senha no primeiro acesso!
+    const mustChangePassword = !user.passwordChanged;
 
     if (callback) {
       callback({
@@ -1428,6 +1439,8 @@ io.on('connection', (socket) => {
     const user = state.users.find(u => u.username === username);
     if (user && newPassword) {
       user.password = newPassword.trim();
+      user.passwordChanged = true;
+      saveData();
       broadcastState();
       socket.emit('success_message', `Senha de ${user.name} atualizada com sucesso.`);
     }
@@ -1463,7 +1476,9 @@ io.on('connection', (socket) => {
     }
 
     target.password = newPassword.trim();
+    target.passwordChanged = true;
     user.password = target.password;
+    user.passwordChanged = true;
     saveData();
     console.log(`🔑 Senha pessoal alterada com sucesso pelo usuário: ${user.name}`);
     callback && callback({ success: true, message: 'Sua senha pessoal foi alterada com sucesso! Guarde-a com segurança.' });

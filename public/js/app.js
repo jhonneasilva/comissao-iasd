@@ -351,6 +351,30 @@ function setupLiveIndicationSearch() {
 
 // 6. Renderização da Aba de Votação ao Vivo (Com Trava Sequencial e Botões de Indicação)
 function renderLiveVotingTab() {
+  const waitingRoom = document.getElementById('member-waiting-room');
+  const activeContainer = document.getElementById('live-voting-active-container');
+  const waitingMemberName = document.getElementById('waiting-room-member-name');
+
+  // Trava de sessão aberta para membros comuns (não sendo pastor nem secretário)
+  const isPastorOrSecretario = currentUser && (currentUser.role === 'pastor' || currentUser.role === 'secretario');
+  const isSessionOpen = appState && appState.isSessionOpen;
+
+  if (!isPastorOrSecretario && !isSessionOpen) {
+    if (waitingRoom) {
+      waitingRoom.style.display = 'block';
+      if (waitingMemberName && currentUser) {
+        waitingMemberName.textContent = currentUser.name;
+      }
+    }
+    if (activeContainer) {
+      activeContainer.style.display = 'none';
+    }
+    return;
+  }
+
+  if (waitingRoom) waitingRoom.style.display = 'none';
+  if (activeContainer) activeContainer.style.display = 'block';
+
   const cargo = appState.activeCargo;
   const status = appState.sessionStatus;
   const hasVoted = appState.hasUserVoted;

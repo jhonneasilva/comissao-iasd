@@ -105,7 +105,21 @@
 
     <!-- 2. ABA: VOTAÇÃO AO VIVO (Para todos os membros) -->
     <section id="tab-votacao" class="tab-panel" style="display: none;">
-      <div class="voting-live-card">
+      <!-- SALA DE ESPERA DO MEMBRO (QUANDO SESSÃO AINDA NÃO FOI ABERTA PELO PASTOR) -->
+      <div id="member-waiting-room" style="display: none; text-align: center; padding: 50px 24px; background: #fff; border-radius: var(--radius-lg); border: 2.5px solid #e2e8f0; box-shadow: 0 4px 20px rgba(0,0,0,0.06); margin-top: 10px;">
+        <div style="font-size: 64px; margin-bottom: 14px;">⏳</div>
+        <h2 style="font-size: 1.8rem; font-weight: 900; color: var(--iasd-blue-dark); margin-bottom: 10px;">
+          Aguardando Início da Sessão da Comissão de Nomeações
+        </h2>
+        <p style="font-size: 1.1rem; color: #475569; max-width: 600px; margin: 0 auto 20px auto; line-height: 1.6;">
+          Olá, <strong id="waiting-room-member-name">Membro</strong>! O Pastor (Presidente) e a Secretaria estão organizando os preparativos da reunião.
+        </p>
+        <div style="display: inline-block; background: #eff6ff; border: 1.5px solid #93c5fd; color: #1e40af; padding: 14px 28px; border-radius: 30px; font-weight: 800; font-size: 1rem; box-shadow: 0 2px 10px rgba(30,58,138,0.1);">
+          🔔 Você já está conectado com sua senha secreta. Assim que o Pastor liberar a comissão, sua tela iniciará a votação automaticamente!
+        </div>
+      </div>
+
+      <div class="voting-live-card" id="live-voting-active-container">
         <div class="voting-header">
           <div>
             <span class="current-cargo-badge" id="live-cargo-type">CARGO EM PAUTA</span>
@@ -542,20 +556,7 @@
         <!-- FORMATO OFICIAL EM TEXTO PADRÃO IASD (DOCX) -->
         <div id="ata-official-text-list" style="margin-bottom: 26px; line-height: 2; font-size: 0.98rem; color: #0f172a;"></div>
 
-        <!-- TABELA DETALHADA COM ELEITOS E OBSERVAÇÕES -->
-        <h4 style="font-size: 1rem; color: var(--iasd-blue-dark); font-weight: 800; margin-top: 26px; margin-bottom: 10px;">
-          Tabela Resumo de Nomeações & Observações da Comissão:
-        </h4>
-        <table class="ata-table" style="margin-bottom: 24px;">
-          <thead>
-            <tr>
-              <th style="width: 32%;">Departamento / Cargo</th>
-              <th style="width: 42%;">Líder(es) Eleito(s) & Equipe</th>
-              <th style="width: 26%;">Observações da Comissão</th>
-            </tr>
-          </thead>
-          <tbody id="ata-table-body"></tbody>
-        </table>
+
 
         <!-- MEMBROS DA COMISSÃO PRESENTES (PASTOR PRESIDENTE, SECRETÁRIO E MEMBROS) -->
         <div style="margin-top: 24px; font-size: 0.88rem; line-height: 1.6; border: 1.5px solid #cbd5e1; border-radius: var(--radius-sm); padding: 14px; background: #f8fafc;">
