@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupNavigation();
   setupLogin();
   setupModals();
+  setupPasswordChangeModal();
   setupSecretaryControls();
   setupPastorControls();
   setupVotingActions();
@@ -190,17 +191,27 @@ function setupLogin() {
       if (res && res.success) {
         sessionStorage.setItem('iasd_comissao_user', username);
         sessionStorage.setItem('iasd_comissao_pass', password);
-        handleLoginSuccess(res.user, res.state);
+        const alertBox = document.getElementById('login-session-closed-alert');
+        if (alertBox) alertBox.style.display = 'none';
+        handleLoginSuccess(res.user, res.state, res.mustChangePassword);
         showToast(`Bem-vindo, ${res.user.name}!`, 'success');
         playChime('success');
       } else {
+        if (res && res.sessionClosed) {
+          const alertBox = document.getElementById('login-session-closed-alert');
+          if (alertBox) {
+            alertBox.style.display = 'block';
+            const alertMsg = document.getElementById('login-session-closed-msg');
+            if (alertMsg && res.message) alertMsg.innerHTML = res.message.replace(/\n/g, '<br>');
+          }
+        }
         showToast((res && res.message) || 'Erro ao realizar login.', 'error');
       }
     });
   });
 }
 
-function handleLoginSuccess(user, state) {
+function handleLoginSuccess(user, state, mustChangePassword = false) {
   currentUser = user;
   appState = state;
 
@@ -212,6 +223,9 @@ function handleLoginSuccess(user, state) {
   const roleBadge = document.getElementById('header-user-role');
   roleBadge.textContent = user.role.toUpperCase();
   roleBadge.className = `user-role-tag role-${user.role}`;
+
+  const btnChangePwd = document.getElementById('btn-header-change-password');
+  if (btnChangePwd) btnChangePwd.style.display = 'inline-flex';
 
   // CONTROLE DO BOTÃO SEGUNDA TELA E INICIAR DO ZERO: SECRETÁRIO E PASTOR!
   const btnTelao = document.getElementById('btn-header-telao');
@@ -252,6 +266,12 @@ function handleLoginSuccess(user, state) {
 
   switchTab('tab-votacao');
   renderAll();
+
+  if (mustChangePassword) {
+    setTimeout(() => {
+      openChangePasswordModal(true);
+    }, 400);
+  }
 }
 
 // 3. Socket.io Eventos Recebidos
@@ -314,6 +334,7 @@ function renderAll() {
   renderMembersGrid();
   renderAtaDocument();
   renderUsersTable();
+  renderPastorTab();
   updateMembersDatalist();
 }
 
@@ -1415,21 +1436,40 @@ function renderSecretaryTab() {
       if (btnClose) btnClose.style.display = 'none';
       if (secQuickVote) secQuickVote.style.display = 'none';
 
+      const isUserPastor = currentUser && currentUser.role === 'pastor';
       const activateBanner = document.createElement('div');
       activateBanner.id = 'sec-activate-cargo-container';
-      activateBanner.style.cssText = 'background: #eff6ff; border: 2.5px solid #3b82f6; border-radius: var(--radius-md); padding: 22px; margin-bottom: 20px; text-align: center; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.12);';
-      activateBanner.innerHTML = `
-        <div style="font-size: 38px; margin-bottom: 8px;">📋</div>
-        <h3 style="font-size: 1.25rem; color: #1e40af; font-weight: 900; margin-bottom: 6px;">
-          Abrir "${targetCargo.name}" em Pauta no Plenário?
-        </h3>
-        <p style="font-size: 0.95rem; color: #1e3a8a; margin-bottom: 18px; max-width: 500px; margin-left: auto; margin-right: auto;">
-          Ao clicar abaixo, este cargo será definido como o <strong>único em pauta</strong> no plenário, liberando a fase de indicações para os membros e atualizando o Telão ao vivo.
-        </p>
-        <button type="button" class="btn-primary" id="btn-sec-activate-cargo" style="background: #2563eb; font-size: 1.05rem; padding: 14px 28px; font-weight: 800; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);">
-          ▶️ Colocar "${targetCargo.name}" em Pauta no Plenário
-        </button>
-      `;
+      activateBanner.style.cssText = isUserPastor 
+        ? 'background: #eff6ff; border: 2.5px solid #3b82f6; border-radius: var(--radius-md); padding: 22px; margin-bottom: 20px; text-align: center; box-shadow: 0 4px 15px rgba(59, 130, 246, 0.12);'
+        : 'background: #fffbeb; border: 2px solid #f59e0b; border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px; text-align: center;';
+      
+      if (isUserPastor) {
+        activateBanner.innerHTML = `
+          <div style="font-size: 38px; margin-bottom: 8px;">📋</div>
+          <h3 style="font-size: 1.25rem; color: #1e40af; font-weight: 900; margin-bottom: 6px;">
+            Abrir "${targetCargo.name}" em Pauta no Plenário?
+          </h3>
+          <p style="font-size: 0.95rem; color: #1e3a8a; margin-bottom: 18px; max-width: 500px; margin-left: auto; margin-right: auto;">
+            Ao clicar abaixo, este cargo será definido como o <strong>único em pauta</strong> no plenário, liberando a fase de indicações para os membros e atualizando o Telão ao vivo.
+          </p>
+          <button type="button" class="btn-primary" id="btn-sec-activate-cargo" style="background: #2563eb; font-size: 1.05rem; padding: 14px 28px; font-weight: 800; border-radius: 8px; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);">
+            ▶️ Colocar "${targetCargo.name}" em Pauta no Plenário
+          </button>
+        `;
+      } else {
+        activateBanner.innerHTML = `
+          <div style="font-size: 36px; margin-bottom: 6px;">⏳</div>
+          <h3 style="font-size: 1.18rem; color: #92400e; font-weight: 900; margin-bottom: 6px;">
+            "${targetCargo.name}" aguardando abertura pelo Pastor
+          </h3>
+          <p style="font-size: 0.9rem; color: #78350f; margin-bottom: 10px; max-width: 500px; margin-left: auto; margin-right: auto;">
+            Conforme o regimento, o <strong>Pastor (Presidente)</strong> decide e aciona no painel qual cargo entra em pauta para indicação e votação.
+          </p>
+          <div style="font-size: 0.82rem; color: #b45309; font-weight: 700;">
+            🔒 Apenas o login do Pastor tem o botão de colocar este cargo em pauta no plenário.
+          </div>
+        `;
+      }
       manualBox.parentNode.insertBefore(activateBanner, manualBox);
 
       const btnActivate = document.getElementById('btn-sec-activate-cargo');
@@ -1632,6 +1672,28 @@ function renderSecretaryTab() {
     if (btnClose) btnClose.style.display = 'none';
   }
 
+  // Anotações e Botão de Não Aceite do Cargo
+  const textareaNotes = document.getElementById('sec-cargo-notes');
+  if (textareaNotes && document.activeElement !== textareaNotes) {
+    textareaNotes.value = targetCargo.notes || '';
+  }
+
+  const btnDeclineCall = document.getElementById('btn-sec-decline-call');
+  if (btnDeclineCall) {
+    if (targetCargo.status === 'completed') {
+      btnDeclineCall.style.display = 'inline-block';
+      btnDeclineCall.onclick = () => {
+        const declineNotes = prompt(`O membro eleito para "${targetCargo.name}" NÃO aceitou o chamado?\n\nDigite a observação da ata (ex: Irmão não aceitou por motivos pessoais/viagem):`, 'Irmão não aceitou o chamado. Cargo devolvido para nova deliberação.');
+        if (declineNotes !== null) {
+          socket.emit('decline_cargo_call', { cargoId: targetCargo.id, declineNotes });
+          showToast(`Cargo "${targetCargo.name}" devolvido para votação com os nomes indicados preservados!`, 'info');
+        }
+      };
+    } else {
+      btnDeclineCall.style.display = 'none';
+    }
+  }
+
   // Auditoria de votantes em tempo real
   if (votersAuditBox) {
     votersAuditBox.innerHTML = '';
@@ -1648,50 +1710,146 @@ function renderSecretaryTab() {
   }
 }
 
-// 11. Ata Oficial & Relatório de Eleitos
+// 11. Ata Oficial & Relatório de Eleitos (Padrão Oficial IASD)
 function renderAtaDocument() {
   if (!appState) return;
 
-  document.getElementById('ata-meeting-date').textContent = formatDate(appState.meetingDate);
+  const ataCfg = appState.ataConfig || {};
+  const churchName = appState.churchName || 'IASD Vila Edna (Associação Paulista Sudeste)';
+  const meetingDateFormatted = formatDate(appState.meetingDate);
+  const startTime = (appState.meetingTime || '10:30').replace(':', 'H');
+  const endTime = (appState.meetingEndTime || ataCfg.meetingEndTime || '12:02').replace(':', 'H');
+  const pastorName = (ataCfg.pastorNome || 'DIEGO GASPAR BISPO').toUpperCase();
+  const secName = (ataCfg.secretarioNome || 'RODRIGO FERREIRA COSTA').toUpperCase();
+  const votoNum = ataCfg.votoNumero || '2025-075';
+  const anoExercicio = ataCfg.anoExercicio || '2026';
+  const prayerName = (ataCfg.oracaoFinalPor || 'PASTOR DIEGO GASPAR BISPO').toUpperCase();
 
-  const tbody = document.getElementById('ata-table-body');
-  tbody.innerHTML = '';
+  // Cabeçalho do Documento
+  const elChurch = document.getElementById('ata-doc-church-name');
+  if (elChurch) elChurch.textContent = churchName;
+  const elDate = document.getElementById('ata-doc-date');
+  if (elDate) elDate.textContent = meetingDateFormatted;
+  const elStartTime = document.getElementById('ata-doc-start-time');
+  if (elStartTime) elStartTime.textContent = startTime;
+  const elEndTime = document.getElementById('ata-doc-end-time');
+  if (elEndTime) elEndTime.textContent = endTime;
 
-  appState.cargos.forEach(cargo => {
-    const hist = appState.history ? appState.history[cargo.id] : null;
-    const tr = document.createElement('tr');
+  const elPastorHeader = document.getElementById('ata-doc-pastor-header');
+  if (elPastorHeader) elPastorHeader.textContent = pastorName;
+  const elVotoNum = document.getElementById('ata-doc-voto-num');
+  if (elVotoNum) elVotoNum.textContent = votoNum;
+  const elAno = document.getElementById('ata-doc-ano');
+  if (elAno) elAno.textContent = anoExercicio;
 
-    let electedText = '<span style="color: #94a3b8; font-style: italic;">Pendente de votação</span>';
-    let notesText = cargo.notes || '-';
+  const elPrayer1 = document.getElementById('ata-doc-prayer-name');
+  if (elPrayer1) elPrayer1.textContent = prayerName;
+  const elPrayer2 = document.getElementById('ata-doc-prayer-name-2');
+  if (elPrayer2) elPrayer2.textContent = prayerName;
 
-    if (hist && hist.elected) {
-      if (cargo.type === 'diaconos' || cargo.type === 'diaconisas') {
-        const teamNames = hist.team && hist.team.length > 0 
-          ? hist.team.map(t => t.name).join(', ') 
-          : 'Nenhum adicional';
-        electedText = `
-          <strong>Líder/Diretor(a):</strong> ${hist.elected.name}<br>
-          <strong>Equipe:</strong> ${teamNames}
-        `;
-      } else if (cargo.type === 'ancionato') {
-        // CORREÇÃO: Anciãos são listados como Anciãos (sem primeiro ancião)
-        if (Array.isArray(hist.elected)) {
-          electedText = `<strong>Anciãos Eleitos:</strong> ${hist.elected.map(a => a.name).join(', ')}`;
-        } else {
-          electedText = `<strong>Ancião:</strong> ${hist.elected.name}`;
-        }
-      } else {
-        electedText = `<strong>${hist.elected.name}</strong>`;
-      }
+  const elSigPastor = document.getElementById('ata-sig-pastor-name');
+  if (elSigPastor) elSigPastor.textContent = pastorName;
+  const elSigSec = document.getElementById('ata-sig-sec-name');
+  if (elSigSec) elSigSec.textContent = secName;
+
+  // Preencher formulário de configuração se não estiver em foco
+  const inputVoto = document.getElementById('cfg-ata-voto-num');
+  const inputAno = document.getElementById('cfg-ata-ano');
+  const inputEndTime = document.getElementById('cfg-ata-end-time');
+  const inputPrayer = document.getElementById('cfg-ata-prayer');
+  const inputPastor = document.getElementById('cfg-ata-pastor-name');
+  const inputSec = document.getElementById('cfg-ata-sec-name');
+
+  if (inputVoto && document.activeElement !== inputVoto) inputVoto.value = votoNum;
+  if (inputAno && document.activeElement !== inputAno) inputAno.value = anoExercicio;
+  if (inputEndTime && document.activeElement !== inputEndTime) inputEndTime.value = endTime;
+  if (inputPrayer && document.activeElement !== inputPrayer) inputPrayer.value = ataCfg.oracaoFinalPor || 'PASTOR DIEGO GASPAR BISPO';
+  if (inputPastor && document.activeElement !== inputPastor) inputPastor.value = ataCfg.pastorNome || 'DIEGO GASPAR BISPO';
+  if (inputSec && document.activeElement !== inputSec) inputSec.value = ataCfg.secretarioNome || 'RODRIGO FERREIRA COSTA';
+
+  // Membros da Comissão Presentes (com pastor e secretário identificados)
+  const elCommission = document.getElementById('ata-doc-commission-members');
+  if (elCommission) {
+    if (appState.commissionMembers && appState.commissionMembers.length > 0) {
+      elCommission.textContent = appState.commissionMembers.map(m => m.title).join(' • ');
+    } else if (appState.usersList) {
+      elCommission.textContent = appState.usersList.map(u => {
+        if (u.role === 'pastor') return `${u.name} (Presidente)`;
+        if (u.role === 'secretario') return `${u.name} (Secretário)`;
+        return u.name;
+      }).join(' • ');
     }
+  }
 
-    tr.innerHTML = `
-      <td style="font-weight: 600; color: var(--iasd-blue-dark);">${cargo.name}</td>
-      <td>${electedText}</td>
-      <td style="font-size: 0.88rem; color: #475569;">${notesText}</td>
-    `;
-    tbody.appendChild(tr);
-  });
+  // Lista Oficial em Texto Padrão (Idêntico ao DOCX enviado)
+  const textListDiv = document.getElementById('ata-official-text-list');
+  if (textListDiv) {
+    textListDiv.innerHTML = '';
+    appState.cargos.forEach(cargo => {
+      const hist = appState.history ? appState.history[cargo.id] : null;
+      const p = document.createElement('p');
+      p.style.margin = '4px 0';
+      p.style.lineHeight = '1.7';
+
+      let names = '<span style="color: #94a3b8; font-style: italic;">_______________________ (Pendente)</span>';
+      if (hist && hist.elected) {
+        if (cargo.type === 'ancionato') {
+          names = Array.isArray(hist.elected) 
+            ? hist.elected.map(a => `<strong style="color: #0f172a;">${a.name.toUpperCase()}</strong>`).join(', ') 
+            : `<strong style="color: #0f172a;">${hist.elected.name.toUpperCase()}</strong>`;
+        } else if (hist.team && hist.team.length > 0) {
+          names = `<strong style="color: #0f172a;">${hist.elected.name.toUpperCase()}</strong> (Equipe: ${hist.team.map(t => t.name.toUpperCase()).join(', ')})`;
+        } else {
+          names = `<strong style="color: #0f172a;">${hist.elected.name.toUpperCase()}</strong>`;
+        }
+      }
+
+      // Nome limpo do cargo
+      const cleanCargoName = cargo.name.replace(/^[0-9]+\.\s*/, '');
+      p.innerHTML = `<span style="font-weight: 700; color: #1e3a8a;">${cleanCargoName}:</span> ${names}`;
+      textListDiv.appendChild(p);
+    });
+  }
+
+  // Tabela Completa mantida
+  const tbody = document.getElementById('ata-table-body');
+  if (tbody) {
+    tbody.innerHTML = '';
+    appState.cargos.forEach(cargo => {
+      const hist = appState.history ? appState.history[cargo.id] : null;
+      const tr = document.createElement('tr');
+
+      let electedText = '<span style="color: #94a3b8; font-style: italic;">Pendente de votação</span>';
+      let notesText = cargo.notes || '-';
+
+      if (hist && hist.elected) {
+        if (cargo.type === 'diaconos' || cargo.type === 'diaconisas') {
+          const teamNames = hist.team && hist.team.length > 0 
+            ? hist.team.map(t => t.name).join(', ') 
+            : 'Nenhum adicional';
+          electedText = `
+            <strong>Líder/Diretor(a):</strong> ${hist.elected.name}<br>
+            <strong>Equipe:</strong> ${teamNames}
+          `;
+        } else if (cargo.type === 'ancionato') {
+          if (Array.isArray(hist.elected)) {
+            electedText = `<strong>Anciãos Eleitos:</strong> ${hist.elected.map(a => a.name).join(', ')}`;
+          } else {
+            electedText = `<strong>Ancião:</strong> ${hist.elected.name}`;
+          }
+        } else {
+          electedText = `<strong>${hist.elected.name}</strong>`;
+        }
+      }
+
+      tr.innerHTML = `
+        <td style="font-weight: 600; color: var(--iasd-blue-dark);">${cargo.name}</td>
+        <td>${electedText}</td>
+        <td style="font-size: 0.88rem; color: #475569;">${notesText}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+  }
 }
 
 // 12. Gestão de Usuários
@@ -1731,24 +1889,99 @@ window.promptDeleteUser = function(username) {
   }
 };
 
-// 13. Configurações Administrativas do Pastor
+// 13. Configurações Administrativas do Pastor & Portaria Pastoral
+function renderPastorTab() {
+  if (!appState) return;
+
+  // Atualizar Portaria Pastoral (Card de Controle de Acesso)
+  const gateBox = document.getElementById('pastor-session-gate-box');
+  const gateBadge = document.getElementById('pastor-gate-badge');
+  const gateTitle = document.getElementById('pastor-gate-title');
+  const gateDesc = document.getElementById('pastor-gate-desc');
+  const gateBtn = document.getElementById('btn-toggle-session-gate');
+
+  if (gateBox && gateBadge && gateTitle && gateDesc && gateBtn) {
+    if (appState.isSessionOpen) {
+      gateBox.style.borderColor = '#059669';
+      gateBox.style.background = '#f0fdf4';
+      gateBox.style.boxShadow = '0 4px 12px rgba(5, 150, 105, 0.15)';
+      gateBadge.style.background = '#059669';
+      gateBadge.textContent = '🟢 SESSÃO ABERTA - ENTRADA LIBERADA';
+      gateTitle.style.color = '#166534';
+      gateTitle.textContent = 'Portaria da Comissão Aberta';
+      gateDesc.style.color = '#14532d';
+      gateDesc.textContent = 'A entrada está liberada para todos os membros da comissão de nomeações. Eles podem entrar e votar.';
+      gateBtn.style.background = '#dc2626';
+      gateBtn.textContent = '🔴 Bloquear Entrada de Novos Logins';
+    } else {
+      gateBox.style.borderColor = '#dc2626';
+      gateBox.style.background = '#fef2f2';
+      gateBox.style.boxShadow = '0 4px 12px rgba(220, 38, 38, 0.1)';
+      gateBadge.style.background = '#dc2626';
+      gateBadge.textContent = '🔴 SESSÃO FECHADA - LOGIN DOS MEMBROS BLOQUEADO';
+      gateTitle.style.color = '#991b1b';
+      gateTitle.textContent = 'Portaria da Comissão Fechada';
+      gateDesc.style.color = '#7f1d1d';
+      gateDesc.textContent = 'O Pastor ainda não liberou a entrada. Apenas o Pastor e o Secretário podem acessar no momento. Clique no botão ao lado para liberar.';
+      gateBtn.style.background = '#059669';
+      gateBtn.textContent = '🟢 Liberar Entrada dos Membros';
+    }
+  }
+
+  // Preencher formulário se os inputs não estiverem em edição ativa
+  const inputChurch = document.getElementById('cfg-church-name');
+  const inputDate = document.getElementById('cfg-meeting-date');
+  const inputTime = document.getElementById('cfg-meeting-time');
+
+  if (inputChurch && document.activeElement !== inputChurch && appState.churchName) {
+    inputChurch.value = appState.churchName;
+  }
+  if (inputDate && document.activeElement !== inputDate && appState.meetingDate) {
+    inputDate.value = appState.meetingDate;
+  }
+  if (inputTime && document.activeElement !== inputTime && appState.meetingTime) {
+    inputTime.value = appState.meetingTime;
+  }
+}
+
 function setupPastorControls() {
   const formInfo = document.getElementById('form-meeting-info');
-  formInfo.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const churchName = document.getElementById('cfg-church-name').value.trim();
-    const meetingDate = document.getElementById('cfg-meeting-date').value;
-    socket.emit('update_meeting_info', { churchName, meetingDate });
-    showToast('Dados da reunião atualizados com sucesso.', 'success');
-  });
+  if (formInfo) {
+    formInfo.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const churchName = document.getElementById('cfg-church-name').value.trim();
+      const meetingDate = document.getElementById('cfg-meeting-date').value;
+      const inputTime = document.getElementById('cfg-meeting-time');
+      const meetingTime = inputTime ? inputTime.value : '19:30';
+      socket.emit('update_meeting_info', { churchName, meetingDate, meetingTime });
+      showToast('Dados da reunião atualizados com sucesso.', 'success');
+    });
+  }
 
-  document.getElementById('btn-reset-entire-meeting').addEventListener('click', () => {
-    const confirmation = prompt('ATENÇÃO: Isso apagará todos os votos e resultados desta comissão. Digite "REINICIAR" para confirmar:');
-    if (confirmation === 'REINICIAR') {
-      socket.emit('reset_meeting');
-      showToast('A comissão de nomeações foi reiniciada do zero.', 'info');
-    }
-  });
+  const btnToggleGate = document.getElementById('btn-toggle-session-gate');
+  if (btnToggleGate) {
+    btnToggleGate.addEventListener('click', () => {
+      const nextOpen = !(appState && appState.isSessionOpen);
+      socket.emit('toggle_session_open', { isOpen: nextOpen });
+      if (nextOpen) {
+        showToast('🟢 Portaria aberta! Entrada liberada para os membros.', 'success');
+        playChime('success');
+      } else {
+        showToast('🔴 Portaria fechada. Novos acessos bloqueados.', 'warning');
+      }
+    });
+  }
+
+  const btnResetMeeting = document.getElementById('btn-reset-entire-meeting');
+  if (btnResetMeeting) {
+    btnResetMeeting.addEventListener('click', () => {
+      const confirmation = prompt('ATENÇÃO: Isso apagará todos os votos e resultados desta comissão. Digite "REINICIAR" para confirmar:');
+      if (confirmation === 'REINICIAR') {
+        socket.emit('reset_meeting');
+        showToast('A comissão de nomeações foi reiniciada do zero.', 'info');
+      }
+    });
+  }
 
   document.getElementById('btn-pastor-tie-break-trigger').addEventListener('click', () => {
     const res = appState.lastResult;
@@ -1776,6 +2009,90 @@ function setupPastorControls() {
   document.getElementById('modal-pastor-cancel').addEventListener('click', () => {
     document.getElementById('modal-pastor-tie-break').style.display = 'none';
   });
+}
+
+// 13.1. Troca de Senha Pessoal e Confidencial (Sigilo do Voto)
+function openChangePasswordModal(isFirstLogin = false) {
+  const modal = document.getElementById('modal-change-password');
+  if (!modal) return;
+  const intro = document.getElementById('modal-pwd-intro-text');
+  const closeBtn = document.getElementById('modal-pwd-close');
+  const cancelBtn = document.getElementById('modal-pwd-cancel');
+  const currentPassInput = document.getElementById('pwd-current');
+  const newPassInput = document.getElementById('pwd-new');
+  const confirmPassInput = document.getElementById('pwd-confirm');
+
+  if (isFirstLogin) {
+    if (intro) intro.innerHTML = '<strong>🔒 Primeiro Acesso Obrigatório:</strong> Por segurança e sigilo absoluto do seu voto, defina uma nova senha particular que somente você saiba.';
+    if (closeBtn) closeBtn.style.display = 'none';
+    if (cancelBtn) cancelBtn.style.display = 'none';
+    if (currentPassInput) currentPassInput.value = '123';
+  } else {
+    if (intro) intro.textContent = 'Para garantir o sigilo absoluto do seu voto, defina uma senha particular que somente você conheça.';
+    if (closeBtn) closeBtn.style.display = 'inline-block';
+    if (cancelBtn) cancelBtn.style.display = 'inline-block';
+    if (currentPassInput) currentPassInput.value = '';
+  }
+  if (newPassInput) newPassInput.value = '';
+  if (confirmPassInput) confirmPassInput.value = '';
+
+  modal.style.display = 'flex';
+  if (newPassInput) newPassInput.focus();
+}
+
+function setupPasswordChangeModal() {
+  const modal = document.getElementById('modal-change-password');
+  const btnHeader = document.getElementById('btn-header-change-password');
+  const closeBtn = document.getElementById('modal-pwd-close');
+  const cancelBtn = document.getElementById('modal-pwd-cancel');
+  const form = document.getElementById('form-change-password');
+
+  if (btnHeader) {
+    btnHeader.addEventListener('click', () => {
+      openChangePasswordModal(false);
+    });
+  }
+
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      if (modal) modal.style.display = 'none';
+    });
+  }
+
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => {
+      if (modal) modal.style.display = 'none';
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const currentPassword = document.getElementById('pwd-current').value;
+      const newPassword = document.getElementById('pwd-new').value;
+      const confirmPassword = document.getElementById('pwd-confirm').value;
+
+      if (!newPassword || newPassword.length < 3) {
+        showToast('A nova senha deve ter no mínimo 3 caracteres.', 'error');
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        showToast('A confirmação da nova senha não confere.', 'error');
+        return;
+      }
+
+      socket.emit('change_my_password', { currentPassword, newPassword }, (res) => {
+        if (res && res.success) {
+          sessionStorage.setItem('iasd_comissao_pass', newPassword);
+          if (modal) modal.style.display = 'none';
+          showToast('Senha alterada com sucesso! Seu voto permanece totalmente secreto.', 'success');
+          playChime('success');
+        } else {
+          showToast((res && res.message) || 'Erro ao alterar senha.', 'error');
+        }
+      });
+    });
+  }
 }
 
 // 14. Modais Gerais (Adicionar Membro da Igreja, Novo Votante, Cargo Customizado)
@@ -2003,6 +2320,175 @@ function setupModals() {
       if (modalReset) modalReset.style.display = 'none';
       showToast('A Comissão de Nomeações foi iniciada do ZERO com sucesso!', 'success');
       playChime('success');
+    });
+  }
+
+  // Modal Google Sheets (Sincronização via Link)
+  const modalSheets = document.getElementById('modal-google-sheets');
+  const btnOpenSheets = document.getElementById('btn-open-google-sheets-modal');
+  const btnCloseSheets = document.getElementById('modal-sheets-close');
+  const btnCancelSheets = document.getElementById('modal-sheets-cancel');
+  const formSheets = document.getElementById('form-google-sheets');
+  const inputSheetsUrl = document.getElementById('input-google-sheets-url');
+
+  if (btnOpenSheets) {
+    btnOpenSheets.addEventListener('click', () => {
+      if (inputSheetsUrl && appState && appState.googleSheetsUrl) {
+        inputSheetsUrl.value = appState.googleSheetsUrl;
+      }
+      if (modalSheets) {
+        modalSheets.style.display = 'flex';
+        if (inputSheetsUrl) inputSheetsUrl.focus();
+      }
+    });
+  }
+  if (btnCloseSheets) {
+    btnCloseSheets.addEventListener('click', () => {
+      if (modalSheets) modalSheets.style.display = 'none';
+    });
+  }
+  if (btnCancelSheets) {
+    btnCancelSheets.addEventListener('click', () => {
+      if (modalSheets) modalSheets.style.display = 'none';
+    });
+  }
+
+  if (formSheets) {
+    formSheets.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = inputSheetsUrl ? inputSheetsUrl.value.trim() : '';
+      if (!url) return;
+
+      const btnSubmit = document.getElementById('btn-submit-google-sheets');
+      if (btnSubmit) {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = '⏳ Sincronizando Planilha...';
+      }
+
+      socket.emit('sync_google_sheets', { url }, (res) => {
+        if (btnSubmit) {
+          btnSubmit.disabled = false;
+          btnSubmit.textContent = '🔄 Sincronizar Agora';
+        }
+        if (res && res.success) {
+          if (modalSheets) modalSheets.style.display = 'none';
+          showToast(res.message, 'success');
+          playChime('success');
+        } else {
+          showToast((res && res.message) || 'Erro ao sincronizar com Google Sheets.', 'error');
+        }
+      });
+    });
+  }
+
+  // Modal Importar Arquivo / Colar Membros
+  const modalImport = document.getElementById('modal-import-file');
+  const btnOpenImport = document.getElementById('btn-open-import-file-modal');
+  const btnCloseImport = document.getElementById('modal-import-close');
+  const btnCancelImport = document.getElementById('modal-import-cancel');
+  const inputFile = document.getElementById('input-file-members');
+  const textareaPaste = document.getElementById('textarea-paste-members');
+  const btnSubmitImport = document.getElementById('btn-submit-import-members');
+
+  if (btnOpenImport) {
+    btnOpenImport.addEventListener('click', () => {
+      if (modalImport) {
+        modalImport.style.display = 'flex';
+        if (textareaPaste) textareaPaste.value = '';
+        if (inputFile) inputFile.value = '';
+      }
+    });
+  }
+  if (btnCloseImport) {
+    btnCloseImport.addEventListener('click', () => {
+      if (modalImport) modalImport.style.display = 'none';
+    });
+  }
+  if (btnCancelImport) {
+    btnCancelImport.addEventListener('click', () => {
+      if (modalImport) modalImport.style.display = 'none';
+    });
+  }
+
+  if (inputFile) {
+    inputFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (evt) => {
+        const text = evt.target.result;
+        if (textareaPaste) textareaPaste.value = text;
+      };
+      reader.readAsText(file);
+    });
+  }
+
+  if (btnSubmitImport) {
+    btnSubmitImport.addEventListener('click', () => {
+      const text = textareaPaste ? textareaPaste.value.trim() : '';
+      if (!text) {
+        showToast('Nenhum dado informado para importar.', 'error');
+        return;
+      }
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const members = [];
+      lines.forEach((line, idx) => {
+        const cols = line.split(/[,;\t]/).map(c => c.replace(/^["']|["']$/g, '').trim());
+        if (cols.length === 0 || !cols[0]) return;
+        const name = cols[0];
+        const lower = name.toLowerCase();
+        if (idx === 0 && (lower === 'nome' || lower === 'membro' || lower === 'nome completo' || lower === 'nomes')) return;
+        members.push({
+          name: name,
+          preferenceType: cols[1] ? (cols[1].toLowerCase().includes('lider') ? 'lider' : (cols[1].toLowerCase().includes('equipe') ? 'equipe' : (cols[1].toLowerCase().includes('ambos') ? 'ambos' : ''))) : '',
+          preferredRoles: cols[2] || '',
+          notes: cols[3] || ''
+        });
+      });
+
+      if (members.length === 0) {
+        showToast('Nenhum nome válido encontrado na lista.', 'error');
+        return;
+      }
+
+      socket.emit('import_members_batch', { members }, (res) => {
+        if (res && res.success) {
+          if (modalImport) modalImport.style.display = 'none';
+          showToast(res.message, 'success');
+          playChime('success');
+        } else {
+          showToast((res && res.message) || 'Erro ao importar membros.', 'error');
+        }
+      });
+    });
+  }
+
+  // Formulário de Configuração Oficial da Ata
+  const formAta = document.getElementById('form-ata-settings');
+  if (formAta) {
+    formAta.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const votoNumero = document.getElementById('cfg-ata-voto-num') ? document.getElementById('cfg-ata-voto-num').value.trim() : '';
+      const anoExercicio = document.getElementById('cfg-ata-ano') ? document.getElementById('cfg-ata-ano').value.trim() : '';
+      const meetingEndTime = document.getElementById('cfg-ata-end-time') ? document.getElementById('cfg-ata-end-time').value.trim() : '';
+      const oracaoFinalPor = document.getElementById('cfg-ata-prayer') ? document.getElementById('cfg-ata-prayer').value.trim() : '';
+      const pastorNome = document.getElementById('cfg-ata-pastor-name') ? document.getElementById('cfg-ata-pastor-name').value.trim() : '';
+      const secretarioNome = document.getElementById('cfg-ata-sec-name') ? document.getElementById('cfg-ata-sec-name').value.trim() : '';
+
+      socket.emit('update_ata_config', { votoNumero, anoExercicio, meetingEndTime, oracaoFinalPor, pastorNome, secretarioNome });
+      showToast('Dados oficiais da Ata salvos com sucesso!', 'success');
+      playChime('success');
+    });
+  }
+
+  // Salvar Anotação de Cargo no Painel do Secretário
+  const btnSaveNotes = document.getElementById('btn-save-cargo-notes');
+  if (btnSaveNotes) {
+    btnSaveNotes.addEventListener('click', () => {
+      const textareaNotes = document.getElementById('sec-cargo-notes');
+      const notes = textareaNotes ? textareaNotes.value.trim() : '';
+      socket.emit('save_notes', { notes });
+      showToast('Anotação do cargo salva com sucesso!', 'success');
     });
   }
 }

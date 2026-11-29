@@ -158,7 +158,18 @@ let state = {
   indicationsByCargo: {}, // { [cargoId]: { [username]: candidateName } } - Regra: 1 indicação por membro por cargo
   lastResult: null,
   history: {}, // { [cargoId]: { elected, team, notes, completedAt, round, difference } }
-  memberSurveys: {} // { [memberName]: { preferenceType: 'lider'|'equipe'|'ambos', preferredRoles: '', notes: '', updatedAt: '' } }
+  memberSurveys: {}, // { [memberName]: { preferenceType: 'lider'|'equipe'|'ambos', preferredRoles: '', notes: '', updatedAt: '' } }
+  isSessionOpen: false, // Liberação pelo Pastor para os membros logarem
+  meetingTime: '19:30', // Horário oficial de início
+  meetingEndTime: '', // Horário de encerramento gerado automaticamente
+  googleSheetsUrl: '', // Link da planilha oficial do Google Sheets
+  ataConfig: {
+    votoNumero: '2025-075',
+    anoExercicio: '2026',
+    oracaoFinalPor: 'Pastor Diego Gaspar Bispo',
+    pastorNome: 'DIEGO GASPAR BISPO',
+    secretarioNome: 'RODRIGO FERREIRA COSTA'
+  }
 };
 
 // Carregar dados salvos se existirem
@@ -174,6 +185,19 @@ function loadData() {
       state.currentSuggestion = null; // Sempre limpo ao iniciar
       if (!state.indicationsByCargo) state.indicationsByCargo = {};
       if (!state.memberSurveys) state.memberSurveys = {};
+      if (state.isSessionOpen === undefined) state.isSessionOpen = false;
+      if (!state.meetingTime) state.meetingTime = '19:30';
+      if (!state.meetingEndTime) state.meetingEndTime = '';
+      if (!state.googleSheetsUrl) state.googleSheetsUrl = '';
+      if (!state.ataConfig) {
+        state.ataConfig = {
+          votoNumero: '2025-075',
+          anoExercicio: '2026',
+          oracaoFinalPor: 'Pastor Diego Gaspar Bispo',
+          pastorNome: 'DIEGO GASPAR BISPO',
+          secretarioNome: 'RODRIGO FERREIRA COSTA'
+        };
+      }
 
       // REGRA: Apenas 1 cargo pode ficar "Em Pauta" por vez!
       state.cargos.forEach(c => {
@@ -388,10 +412,28 @@ function getSanitizedStateForUser(username) {
   return {
     churchName: state.churchName,
     meetingDate: state.meetingDate,
+    meetingTime: state.meetingTime || '',
+    meetingEndTime: state.meetingEndTime || '',
+    isSessionOpen: !!state.isSessionOpen,
+    googleSheetsUrl: state.googleSheetsUrl || '',
+    ataConfig: state.ataConfig || {
+      votoNumero: '2025-075',
+      anoExercicio: '2026',
+      oracaoFinalPor: 'Pastor Diego Gaspar Bispo',
+      pastorNome: 'DIEGO GASPAR BISPO',
+      secretarioNome: 'RODRIGO FERREIRA COSTA'
+    },
+    commissionMembers: state.users.map(u => ({
+      name: u.name,
+      username: u.username,
+      role: u.role,
+      title: u.role === 'pastor' ? `${u.name} (Presidente)` : (u.role === 'secretario' ? `${u.name} (Secretário)` : u.name)
+    })),
     churchMembersStatus: getChurchMembersWithStatus(),
     cargos: state.cargos.map(c => ({
       ...c,
-      status: c.status === 'completed' ? 'completed' : (c.id === state.activeCargoId ? 'in_progress' : 'pending')
+      status: c.status === 'completed' ? 'completed' : (c.id === state.activeCargoId ? 'in_progress' : 'pending'),
+      savedCandidates: c.savedCandidates || []
     })),
     activeCargoId: state.activeCargoId,
     activeCargo: activeCargo,
@@ -570,13 +612,25 @@ io.on('connection', (socket) => {
       return callback && callback({ success: false, message: 'Usuário ou senha incorretos.' });
     }
 
+    // REGRA DE PORTARIA PASTORAL: O Pastor é o presidente. Somente Pastor e Secretário entram antes da liberação.
+    if (!state.isSessionOpen && user.role !== 'pastor' && user.role !== 'secretario') {
+      return callback && callback({
+        success: false,
+        sessionClosed: true,
+        message: '⏳ A Comissão de Nomeações ainda não foi liberada pelo Pastor (Presidente). Aguarde a abertura oficial da reunião para entrar.'
+      });
+    }
+
     socket.data.user = user;
     socket.join(`role_${user.role}`);
     socket.join(`user_${user.username}`);
 
+    const mustChangePassword = (user.role === 'membro' && user.password === '123');
+
     if (callback) {
       callback({
         success: true,
+        mustChangePassword: mustChangePassword,
         user: {
           username: user.username,
           name: user.name,
@@ -599,9 +653,11 @@ io.on('connection', (socket) => {
     return true;
   };
 
-  // 2. Selecionar Cargo em Pauta
+  // 2. Selecionar Cargo em Pauta (Decisão Exclusiva do Pastor Presidente)
   socket.on('select_cargo', ({ cargoId }) => {
-    if (!requireRole(['secretario', 'pastor'])) return;
+    if (!requireRole(['pastor'])) {
+      return socket.emit('error_message', 'Apenas o Pastor (Presidente da Comissão) pode colocar cargos em pauta no plenário.');
+    }
 
     const cargo = state.cargos.find(c => c.id === cargoId);
     if (!cargo) return;
@@ -1025,6 +1081,11 @@ io.on('connection', (socket) => {
     if (!cargo) return;
 
     cargo.status = 'completed';
+    // Armazena candidatos indicados caso o eleito não aceite e precise voltar
+    cargo.savedCandidates = [...state.candidates];
+
+    // Registra horário final automaticamente se for o último cargo ou atualiza
+    state.meetingEndTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 
     // Para Ancionato: todos são Anciãos Eleitos (sem equipe / sem primeiro ancião)
     const electedData = cargo.type === 'ancionato' 
@@ -1064,6 +1125,168 @@ io.on('connection', (socket) => {
       delete state.history[cargo.id];
       broadcastState();
     }
+  });
+
+  // 16.1. Quando o Membro Eleito NÃO Aceita o Cargo (Volta com os Nomes já Indicados)
+  socket.on('decline_cargo_call', ({ cargoId, declineNotes }) => {
+    if (!requireRole(['secretario', 'pastor'])) return;
+    const cargo = state.cargos.find(c => c.id === cargoId);
+    if (!cargo) return;
+
+    cargo.status = 'pending';
+    cargo.notes = declineNotes || 'Chamado não aceito pelo membro. Cargo devolvido para nova deliberação.';
+    delete state.history[cargo.id];
+
+    // Restaura os candidatos que já haviam sido indicados anteriormente!
+    if (cargo.savedCandidates && cargo.savedCandidates.length > 0) {
+      state.candidates = [...cargo.savedCandidates];
+    } else {
+      state.candidates = [];
+    }
+
+    state.activeCargoId = cargo.id;
+    state.sessionStatus = 'INDICATIONS';
+    state.activeRound = 1;
+    state.currentSuggestion = null;
+    state.votes = {};
+    state.lastResult = null;
+
+    state.cargos.forEach(c => {
+      if (c.id === cargo.id) c.status = 'in_progress';
+      else if (c.status !== 'completed') c.status = 'pending';
+    });
+
+    socket.emit('success_message', `O cargo "${cargo.name}" foi devolvido para deliberação com os nomes indicados preservados.`);
+    broadcastState();
+  });
+
+  // 16.2. Atualizar Configurações da Ata Oficial
+  socket.on('update_ata_config', (config) => {
+    if (!requireRole(['secretario', 'pastor'])) return;
+    if (!state.ataConfig) state.ataConfig = {};
+    if (config.votoNumero !== undefined) state.ataConfig.votoNumero = config.votoNumero;
+    if (config.anoExercicio !== undefined) state.ataConfig.anoExercicio = config.anoExercicio;
+    if (config.oracaoFinalPor !== undefined) state.ataConfig.oracaoFinalPor = config.oracaoFinalPor;
+    if (config.pastorNome !== undefined) state.ataConfig.pastorNome = config.pastorNome;
+    if (config.secretarioNome !== undefined) state.ataConfig.secretarioNome = config.secretarioNome;
+    if (config.meetingEndTime !== undefined) state.meetingEndTime = config.meetingEndTime;
+    saveData();
+    broadcastState();
+    socket.emit('success_message', 'Dados da Ata atualizados com sucesso.');
+  });
+
+  // 16.3. Sincronizar Membros com Google Sheets via Link
+  socket.on('sync_google_sheets', async ({ url }, callback) => {
+    if (!requireRole(['secretario', 'pastor'])) return;
+    try {
+      if (!url || !url.trim()) {
+        const err = 'Por favor, informe o link da planilha do Google Sheets.';
+        if (callback) callback({ success: false, message: err });
+        return socket.emit('error_message', err);
+      }
+
+      const rawUrl = url.trim();
+      const match = rawUrl.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+      if (!match) {
+        const err = 'Link do Google Sheets inválido. Cole o link no formato: https://docs.google.com/spreadsheets/d/...';
+        if (callback) callback({ success: false, message: err });
+        return socket.emit('error_message', err);
+      }
+
+      const id = match[1];
+      const gidMatch = rawUrl.match(/gid=([0-9]+)/);
+      const gid = gidMatch ? gidMatch[1] : '0';
+      const exportUrl = `https://docs.google.com/spreadsheets/d/${id}/export?format=csv&gid=${gid}`;
+
+      const res = await fetch(exportUrl, { redirect: 'follow' });
+      if (!res.ok) {
+        throw new Error('Não foi possível acessar a planilha. Verifique se o compartilhamento no Google Sheets está como "Qualquer pessoa com o link pode ler".');
+      }
+
+      const csvText = await res.text();
+      const lines = csvText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let importedCount = 0;
+      let surveysCount = 0;
+
+      lines.forEach((line, index) => {
+        const cols = line.split(/[,;\t]/).map(c => c.replace(/^["']|["']$/g, '').trim());
+        if (cols.length === 0 || !cols[0]) return;
+        const name = cols[0];
+        const lower = name.toLowerCase();
+        if (index === 0 && (lower === 'nome' || lower === 'membro' || lower === 'nome completo' || lower === 'nomes')) return;
+
+        // Adiciona à lista de membros se não existir
+        if (!state.churchMembers.some(m => normalizeText(m) === normalizeText(name))) {
+          state.churchMembers.push(name);
+          importedCount++;
+        }
+
+        // Se houver dados de pesquisa nas colunas seguintes:
+        const pref = cols[1] ? (cols[1].toLowerCase().includes('lider') ? 'lider' : (cols[1].toLowerCase().includes('equipe') ? 'equipe' : (cols[1].toLowerCase().includes('ambos') ? 'ambos' : ''))) : '';
+        const roles = cols[2] || '';
+        const notes = cols[3] || '';
+
+        if (pref || roles || notes) {
+          if (!state.memberSurveys) state.memberSurveys = {};
+          state.memberSurveys[name] = {
+            preferenceType: pref,
+            preferredRoles: roles,
+            notes: notes,
+            updatedAt: new Date().toLocaleTimeString('pt-BR')
+          };
+          surveysCount++;
+        }
+      });
+
+      state.churchMembers.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+      state.googleSheetsUrl = rawUrl;
+      saveData();
+      broadcastState();
+
+      const successMsg = `Planilha sincronizada! Total de ${state.churchMembers.length} membros (${importedCount} novos, ${surveysCount} notas de pesquisa atualizadas).`;
+      if (callback) callback({ success: true, message: successMsg, total: state.churchMembers.length });
+      socket.emit('success_message', successMsg);
+    } catch (err) {
+      console.error('Erro ao sincronizar Google Sheets:', err);
+      const errMsg = err.message || 'Erro ao sincronizar com Google Sheets.';
+      if (callback) callback({ success: false, message: errMsg });
+      socket.emit('error_message', errMsg);
+    }
+  });
+
+  // 16.4. Importar Membros em Lote (Excel / CSV enviado pelo cliente)
+  socket.on('import_members_batch', ({ members }, callback) => {
+    if (!requireRole(['secretario', 'pastor'])) return;
+    if (!Array.isArray(members) || members.length === 0) {
+      return socket.emit('error_message', 'Nenhum membro válido encontrado para importar.');
+    }
+
+    let addedCount = 0;
+    members.forEach(item => {
+      const name = typeof item === 'string' ? item.trim() : (item.name ? item.name.trim() : '');
+      if (!name) return;
+      if (!state.churchMembers.some(m => normalizeText(m) === normalizeText(name))) {
+        state.churchMembers.push(name);
+        addedCount++;
+      }
+      if (typeof item === 'object' && (item.preferenceType || item.preferredRoles || item.notes)) {
+        if (!state.memberSurveys) state.memberSurveys = {};
+        state.memberSurveys[name] = {
+          preferenceType: item.preferenceType || '',
+          preferredRoles: item.preferredRoles || '',
+          notes: item.notes || '',
+          updatedAt: new Date().toLocaleTimeString('pt-BR')
+        };
+      }
+    });
+
+    state.churchMembers.sort((a, b) => a.localeCompare(b, 'pt-BR'));
+    saveData();
+    broadcastState();
+
+    const msg = `Importação concluída! ${addedCount} novos membros adicionados (Total: ${state.churchMembers.length} membros).`;
+    if (callback) callback({ success: true, message: msg });
+    socket.emit('success_message', msg);
   });
 
   // 17. Adicionar Cargo Personalizado
@@ -1210,12 +1433,51 @@ io.on('connection', (socket) => {
     }
   });
 
-  // 22. Configurações da Igreja / Reunião
-  socket.on('update_meeting_info', ({ churchName, meetingDate }) => {
+  // 21.1 Abertura / Liberação de Entrada da Comissão pelo Pastor (Portaria Pastoral)
+  socket.on('toggle_session_open', ({ isOpen }) => {
+    if (!requireRole(['pastor', 'secretario'])) return;
+    state.isSessionOpen = !!isOpen;
+    saveData();
+    const statusMsg = state.isSessionOpen 
+      ? '🟢 A Comissão foi ABERTA pelo Pastor! Os membros já podem fazer login.' 
+      : '🔴 A Comissão foi FECHADA pelo Pastor (login de membros bloqueado).';
+    console.log(`🏛️ Portaria Pastoral: ${statusMsg}`);
+    io.emit('success_message', statusMsg);
+    broadcastState();
+  });
+
+  // 21.2 Troca de Senha Pessoal pelo Próprio Membro (Sigilo Absoluto)
+  socket.on('change_my_password', ({ currentPassword, newPassword }, callback) => {
+    const user = socket.data && socket.data.user;
+    if (!user) return callback && callback({ success: false, message: 'Usuário não conectado.' });
+
+    const target = state.users.find(u => u.username === user.username);
+    if (!target) return callback && callback({ success: false, message: 'Usuário não encontrado.' });
+
+    if (target.password !== currentPassword) {
+      return callback && callback({ success: false, message: 'A senha atual informada está incorreta.' });
+    }
+
+    if (!newPassword || newPassword.trim().length < 3) {
+      return callback && callback({ success: false, message: 'A nova senha deve ter no mínimo 3 caracteres.' });
+    }
+
+    target.password = newPassword.trim();
+    user.password = target.password;
+    saveData();
+    console.log(`🔑 Senha pessoal alterada com sucesso pelo usuário: ${user.name}`);
+    callback && callback({ success: true, message: 'Sua senha pessoal foi alterada com sucesso! Guarde-a com segurança.' });
+  });
+
+  // 22. Configurações da Igreja / Reunião (Nome, Data e Horário)
+  socket.on('update_meeting_info', ({ churchName, meetingDate, meetingTime }) => {
     if (!requireRole(['pastor', 'secretario'])) return;
     if (churchName) state.churchName = churchName.trim();
     if (meetingDate) state.meetingDate = meetingDate;
+    if (meetingTime) state.meetingTime = meetingTime;
+    saveData();
     broadcastState();
+    socket.emit('success_message', 'Dados da reunião atualizados com sucesso.');
   });
 
   // 23. Reset Geral da Reunião (Iniciar do Zero)
