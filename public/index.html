@@ -306,11 +306,14 @@
     <section id="tab-secretario" class="tab-panel" style="display: none;">
       <div class="secretary-control-grid">
         
-        <!-- Coluna da Esquerda: Lista dos 23 Cargos -->
+        <!-- Coluna da Esquerda: Lista dos 25 Cargos Divididos por Departamento -->
         <div class="cargos-sidebar-card">
           <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
             <h3 style="font-size: 1rem; color: var(--iasd-blue-dark); margin: 0;">Pauta de Cargos (IASD)</h3>
-            <div style="display: flex; gap: 6px;">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+              <button type="button" class="btn-primary" id="btn-open-quick-fill-modal" style="font-size: 0.72rem; padding: 4px 8px; background: #059669; font-weight: 800; display: inline-flex; align-items: center; gap: 4px;" title="Preencher rapidamente todos os 25 cargos">
+                <span>⚡</span> Preenchimento Rápido
+              </button>
               <button class="btn-secondary" id="btn-open-custom-cargo-modal" style="font-size: 0.72rem; padding: 4px 8px;" title="Adicionar cargo personalizado à pauta">+ Cargo</button>
               <button class="btn-danger btn-open-reset-modal" style="font-size: 0.72rem; padding: 4px 8px; background: #fee2e2; border-color: #fca5a5; color: #991b1b; font-weight: 700;" title="Zerar todos os testes e iniciar a comissão do zero">🔄 Iniciar do Zero</button>
             </div>
@@ -956,6 +959,51 @@
         <button type="button" class="btn-secondary" id="modal-btn-cancel-reset" style="flex: 1;">Cancelar</button>
         <button type="button" class="btn-danger" id="modal-btn-execute-reset" style="flex: 1; font-weight: 800; background: #dc2626; opacity: 0.5; cursor: not-allowed;" disabled>
           🗑️ Sim, Iniciar do Zero
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PREENCHIMENTO RÁPIDO DE TODOS OS CARGOS -->
+  <div id="modal-quick-fill" class="modal-overlay" style="display: none; align-items: flex-start; padding-top: 25px; overflow-y: auto;">
+    <div class="modal-content" style="max-width: 860px; width: 95%; max-height: 90vh; display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 2px solid #e2e8f0; padding-bottom: 10px;">
+        <div>
+          <h3 style="font-size: 1.25rem; color: var(--iasd-blue-dark); font-weight: 900; display: flex; align-items: center; gap: 8px;">
+            <span>⚡</span> Preenchimento Rápido de Todos os Cargos
+          </h3>
+          <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 2px;">
+            Preencha ou ajuste os 25 cargos oficiais em uma única tela para agilizar a ata e as nomeações.
+          </p>
+        </div>
+        <button type="button" id="modal-quick-fill-close" style="background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--text-muted);">✕</button>
+      </div>
+
+      <!-- BARRA DE AÇÕES RÁPIDAS -->
+      <div style="display: flex; justify-content: space-between; align-items: center; background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+        <span style="font-size: 0.82rem; color: #334155; font-weight: 700;">
+          💡 Preenchimento automático inteligente (respeitando limite de 2 cargos por membro):
+        </span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn-primary" id="btn-quick-fill-auto-populate" style="font-size: 0.82rem; padding: 6px 14px; background: #059669; font-weight: 800; display: inline-flex; align-items: center; gap: 6px;">
+            <span>🎲</span> Preencher Todos Automaticamente
+          </button>
+          <button type="button" class="btn-secondary" id="btn-quick-fill-clear" style="font-size: 0.82rem; padding: 6px 12px;">
+            🧹 Limpar Campos
+          </button>
+        </div>
+      </div>
+
+      <!-- LISTA DOS 25 CARGOS EM SCROLL -->
+      <div id="quick-fill-cargos-container" style="flex: 1; overflow-y: auto; padding-right: 8px; margin-bottom: 14px; max-height: 56vh;">
+        <!-- Injetado dinamicamente com os 25 cargos separados por departamento -->
+      </div>
+
+      <!-- RODAPÉ FIXO DO MODAL -->
+      <div style="display: flex; justify-content: flex-end; gap: 10px; border-top: 2px solid #e2e8f0; padding-top: 14px;">
+        <button type="button" class="btn-secondary" id="modal-quick-fill-cancel">Cancelar</button>
+        <button type="button" class="btn-primary" id="btn-quick-fill-save" style="font-weight: 800; padding: 10px 24px; font-size: 0.95rem;">
+          💾 Salvar e Gravar Todos os Cargos na Ata
         </button>
       </div>
     </div>

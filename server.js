@@ -97,32 +97,43 @@ const OFFICIAL_CHURCH_MEMBERS = [
   "Yasmin Vlasovas de Lima"
 ];
 
-// Lista oficial dos 23 cargos da Igreja Adventista
-// CORREÇÃO: "ancião não tem equipe, não existe primeiro ancião" -> Todos são Anciãos!
+// Lista oficial dos 25 cargos da Igreja Adventista divididos pelos 5 departamentos
+// CORREÇÃO: "Comunicação" (sem barra áudio), todos os 25 cargos oficiais atualizados
 const DEFAULT_CARGOS = [
-  { id: 'cargo-1', name: '1. Ancionato', type: 'ancionato', status: 'pending', notes: '', targetAnciaosCount: 3 },
-  { id: 'cargo-2', name: '2. Secretaria', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-3', name: '3. Tesouraria', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-4', name: '4. Diaconato (Diáconos)', type: 'diaconos', status: 'pending', notes: '' },
-  { id: 'cargo-5', name: '5. Diaconato (Diaconisas)', type: 'diaconisas', status: 'pending', notes: '' },
-  { id: 'cargo-6', name: '6. Ministério Pessoal', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-7', name: '7. Escola Sabatina', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-8', name: '8. Ministério Infantil', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-9', name: '9. Min. do Adolescente', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-10', name: '10. Ministério Jovem', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-11', name: '11. Aventureiros', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-12', name: '12. Desbravadores', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-13', name: '13. Música', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-14', name: '14. Comunicação', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-15', name: '15. Audio-Visual', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-16', name: '16. ASA (Ação Solidária Adventista)', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-17', name: '17. Saúde', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-18', name: '18. Família', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-19', name: '19. Ministério da Mulher', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-20', name: '20. Terceira Idade', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-21', name: '21. Recepção', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-22', name: '22. Patrimônio', type: 'individual', status: 'pending', notes: '' },
-  { id: 'cargo-23', name: '23. Mordomia', type: 'individual', status: 'pending', notes: '' }
+  // 1. Liderança Espiritual e Serviços de Culto
+  { id: 'cargo-1', name: '1. Anciãos', category: '1. Liderança Espiritual e Serviços de Culto', type: 'ancionato', status: 'pending', notes: '', targetAnciaosCount: 3 },
+  { id: 'cargo-2', name: '2. Diáconos (Diretor e Associados)', category: '1. Liderança Espiritual e Serviços de Culto', type: 'diaconos', status: 'pending', notes: '' },
+  { id: 'cargo-3', name: '3. Diaconisas (Diretora e Associadas)', category: '1. Liderança Espiritual e Serviços de Culto', type: 'diaconisas', status: 'pending', notes: '' },
+  { id: 'cargo-4', name: '4. Ministério da Recepção', category: '1. Liderança Espiritual e Serviços de Culto', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-5', name: '5. Ministério da Música', category: '1. Liderança Espiritual e Serviços de Culto', type: 'individual', status: 'pending', notes: '' },
+
+  // 2. Administração e Infraestrutura
+  { id: 'cargo-6', name: '6. Secretaria', category: '2. Administração e Infraestrutura', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-7', name: '7. Tesouraria', category: '2. Administração e Infraestrutura', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-8', name: '8. Comunicação', category: '2. Administração e Infraestrutura', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-9', name: '9. Zeladoria / Patrimônio', category: '2. Administração e Infraestrutura', type: 'individual', status: 'pending', notes: '' },
+
+  // 3. Discipulado, Ensino e Missão
+  { id: 'cargo-10', name: '10. Escola Sabatina', category: '3. Discipulado, Ensino e Missão', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-11', name: '11. Ministério Pessoal', category: '3. Discipulado, Ensino e Missão', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-12', name: '12. Coordenador(a) de Interessados', category: '3. Discipulado, Ensino e Missão', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-13', name: '13. Mordomia Cristã', category: '3. Discipulado, Ensino e Missão', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-14', name: '14. Publicações e Espírito de Profecia', category: '3. Discipulado, Ensino e Missão', type: 'individual', status: 'pending', notes: '' },
+
+  // 4. Novas Gerações
+  { id: 'cargo-15', name: '15. Ministério da Criança', category: '4. Novas Gerações', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-16', name: '16. Ministério do Adolescente', category: '4. Novas Gerações', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-17', name: '17. Ministério Jovem', category: '4. Novas Gerações', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-18', name: '18. Clube de Desbravadores', category: '4. Novas Gerações', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-19', name: '19. Clube de Aventureiros', category: '4. Novas Gerações', type: 'individual', status: 'pending', notes: '' },
+
+  // 5. Ministérios Especializados e Ação Social
+  { id: 'cargo-20', name: '20. Ministério da Família', category: '5. Ministérios Especializados e Ação Social', type: 'individual', status: 'pending', notes: 'Promove o fortalecimento conjugal, educação de filhos, encontros de casais e apoio familiar.' },
+  { id: 'cargo-21', name: '21. Ministério da Mulher', category: '5. Ministérios Especializados e Ação Social', type: 'individual', status: 'pending', notes: 'Desenvolve projetos espirituais, missionários e de apoio voltados às mulheres da igreja e comunidade.' },
+  { id: 'cargo-22', name: '22. Ministério da Saúde', category: '5. Ministérios Especializados e Ação Social', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-23', name: '23. Ação Solidária Adventista', category: '5. Ministérios Especializados e Ação Social', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-24', name: '24. Ministério Adventista das Possibilidades (MAP)', category: '5. Ministérios Especializados e Ação Social', type: 'individual', status: 'pending', notes: '' },
+  { id: 'cargo-25', name: '25. Assuntos Públicos e Liberdade Religiosa', category: '5. Ministérios Especializados e Ação Social', type: 'individual', status: 'pending', notes: '' }
 ];
 
 const DEFAULT_USERS = [
@@ -197,6 +208,12 @@ function loadData() {
           pastorNome: 'DIEGO GASPAR BISPO',
           secretarioNome: 'RODRIGO FERREIRA COSTA'
         };
+      }
+
+      // SINCRONIZAÇÃO: Atualiza a lista de cargos para os 25 cargos oficiais (Comunicação sem barra áudio)
+      const hasAudioVisual = state.cargos && state.cargos.some(c => c.name.includes('Audio-Visual') || c.name.includes('Audio'));
+      if (!state.cargos || state.cargos.length !== DEFAULT_CARGOS.length || hasAudioVisual) {
+        state.cargos = JSON.parse(JSON.stringify(DEFAULT_CARGOS));
       }
 
       // REGRA: Apenas 1 cargo pode ficar "Em Pauta" por vez!
@@ -1184,6 +1201,141 @@ io.on('connection', (socket) => {
     saveData();
     broadcastState();
     socket.emit('success_message', 'Dados da Ata atualizados com sucesso.');
+  });
+
+  // 16.3. Preenchimento Rápido de Todos os Cargos (Para agilizar nomeações / ata oficial)
+  socket.on('quick_fill_all_cargos', ({ items, autoGenerate }) => {
+    if (!requireRole(['secretario', 'pastor'])) return;
+
+    if (autoGenerate) {
+      // Preenchimento automático inteligente com membros da igreja (respeitando limite de 2 cargos)
+      const memberRoleCount = {};
+      state.churchMembers.forEach(m => { memberRoleCount[m] = 0; });
+
+      function getAvailableMember(exclude = []) {
+        const pool0 = state.churchMembers.filter(m => (memberRoleCount[m] || 0) === 0 && !exclude.includes(m));
+        if (pool0.length > 0) {
+          const picked = pool0[Math.floor(Math.random() * pool0.length)];
+          memberRoleCount[picked] = (memberRoleCount[picked] || 0) + 1;
+          return picked;
+        }
+        const pool1 = state.churchMembers.filter(m => (memberRoleCount[m] || 0) < 2 && !exclude.includes(m));
+        if (pool1.length > 0) {
+          const picked = pool1[Math.floor(Math.random() * pool1.length)];
+          memberRoleCount[picked] = (memberRoleCount[picked] || 0) + 1;
+          return picked;
+        }
+        return state.churchMembers[Math.floor(Math.random() * state.churchMembers.length)];
+      }
+
+      state.cargos.forEach(cargo => {
+        cargo.status = 'completed';
+        if (cargo.type === 'ancionato') {
+          const a1 = getAvailableMember();
+          const a2 = getAvailableMember([a1]);
+          const a3 = getAvailableMember([a1, a2]);
+          state.history[cargo.id] = {
+            cargoId: cargo.id,
+            cargoName: cargo.name,
+            cargoType: cargo.type,
+            notes: cargo.notes || '',
+            elected: [{ name: a1 }, { name: a2 }, { name: a3 }],
+            team: [],
+            completedAt: new Date().toLocaleString('pt-BR'),
+            round: 1
+          };
+        } else if (cargo.type === 'diaconos' || cargo.type === 'diaconisas') {
+          const dir = getAvailableMember();
+          const d1 = getAvailableMember([dir]);
+          const d2 = getAvailableMember([dir, d1]);
+          state.history[cargo.id] = {
+            cargoId: cargo.id,
+            cargoName: cargo.name,
+            cargoType: cargo.type,
+            notes: cargo.notes || '',
+            elected: { name: dir },
+            team: [{ name: d1 }, { name: d2 }],
+            completedAt: new Date().toLocaleString('pt-BR'),
+            round: 1
+          };
+        } else {
+          const elected = getAvailableMember();
+          state.history[cargo.id] = {
+            cargoId: cargo.id,
+            cargoName: cargo.name,
+            cargoType: cargo.type,
+            notes: cargo.notes || '',
+            elected: { name: elected },
+            team: [],
+            completedAt: new Date().toLocaleString('pt-BR'),
+            round: 1
+          };
+        }
+      });
+    } else if (Array.isArray(items)) {
+      items.forEach(item => {
+        const cargo = state.cargos.find(c => c.id === item.cargoId);
+        if (!cargo) return;
+
+        cargo.status = 'completed';
+        if (item.notes !== undefined) cargo.notes = item.notes;
+
+        if (cargo.type === 'ancionato') {
+          const anciaosList = Array.isArray(item.anciaos) 
+            ? item.anciaos.filter(Boolean).map(n => ({ name: typeof n === 'string' ? n.trim() : n.name }))
+            : (item.electedName ? [{ name: item.electedName.trim() }] : []);
+          state.history[cargo.id] = {
+            cargoId: cargo.id,
+            cargoName: cargo.name,
+            cargoType: cargo.type,
+            notes: cargo.notes || '',
+            elected: anciaosList.length > 0 ? anciaosList : [{ name: 'Pendente' }],
+            team: [],
+            completedAt: new Date().toLocaleString('pt-BR'),
+            round: 1
+          };
+        } else if (cargo.type === 'diaconos' || cargo.type === 'diaconisas') {
+          const teamList = Array.isArray(item.team) 
+            ? item.team.filter(Boolean).map(n => ({ name: typeof n === 'string' ? n.trim() : n.name })) 
+            : [];
+          state.history[cargo.id] = {
+            cargoId: cargo.id,
+            cargoName: cargo.name,
+            cargoType: cargo.type,
+            notes: cargo.notes || '',
+            elected: { name: (item.electedName && item.electedName.trim()) || 'Pendente' },
+            team: teamList,
+            completedAt: new Date().toLocaleString('pt-BR'),
+            round: 1
+          };
+        } else {
+          state.history[cargo.id] = {
+            cargoId: cargo.id,
+            cargoName: cargo.name,
+            cargoType: cargo.type,
+            notes: cargo.notes || '',
+            elected: { name: (item.electedName && item.electedName.trim()) || 'Pendente' },
+            team: [],
+            completedAt: new Date().toLocaleString('pt-BR'),
+            round: 1
+          };
+        }
+      });
+    }
+
+    state.activeCargoId = null;
+    state.sessionStatus = 'IDLE';
+    state.candidates = [];
+    state.currentSuggestion = null;
+    state.votes = {};
+    state.lastResult = null;
+    if (!state.meetingEndTime) {
+      state.meetingEndTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    saveData();
+    broadcastState();
+    socket.emit('success_message', 'Preenchimento rápido de todos os cargos concluído com sucesso!');
   });
 
   // 16.3. Sincronizar Membros com Google Sheets via Link

@@ -1343,8 +1343,17 @@ function renderSecretaryTab() {
   const listContainer = document.getElementById('secretary-cargos-list');
   listContainer.innerHTML = '';
 
-  // REGRA DE OURO: Apenas UM cargo fica com o badge "Em Pauta" por vez em todo o sistema!
+  // Agrupamento por Departamento Oficial (IASD)
+  let lastCategory = '';
   appState.cargos.forEach(cargo => {
+    if (cargo.category && cargo.category !== lastCategory) {
+      lastCategory = cargo.category;
+      const catHeader = document.createElement('div');
+      catHeader.style.cssText = 'font-size: 0.72rem; font-weight: 900; color: #1e3a8a; background: #e0e7ff; padding: 6px 10px; border-radius: 4px; margin: 10px 0 4px 0; text-transform: uppercase; letter-spacing: 0.2px; border-left: 3px solid #1e3a8a;';
+      catHeader.textContent = lastCategory;
+      listContainer.appendChild(catHeader);
+    }
+
     const item = document.createElement('button');
     const isSelected = targetCargo && (cargo.id === targetCargo.id);
     const isLiveActive = cargo.id === appState.activeCargoId;
@@ -1823,7 +1832,7 @@ function renderAtaDocument() {
             ? hist.elected.map(a => `<strong style="color: #000000;">${a.name.toUpperCase()}</strong>`).join(', ') 
             : `<strong style="color: #000000;">${hist.elected.name.toUpperCase()}</strong>`;
         } else if (hist.team && hist.team.length > 0) {
-          names = `<strong style="color: #000000;">${hist.elected.name.toUpperCase()}</strong> (Equipe: ${hist.team.map(t => t.name.toUpperCase()).join(', ')})`;
+          names = `<strong style="color: #000000;">${hist.elected.name.toUpperCase()}</strong> (Associados: ${hist.team.map(t => t.name.toUpperCase()).join(', ')})`;
         } else {
           names = `<strong style="color: #000000;">${hist.elected.name.toUpperCase()}</strong>`;
         }
@@ -2474,6 +2483,211 @@ function setupModals() {
       const notes = textareaNotes ? textareaNotes.value.trim() : '';
       socket.emit('save_notes', { notes });
       showToast('Anotação do cargo salva com sucesso!', 'success');
+    });
+  }
+
+  // MODAL: PREENCHIMENTO RÁPIDO DE TODOS OS CARGOS (IASD)
+  const modalQuickFill = document.getElementById('modal-quick-fill');
+  const btnOpenQuickFill = document.getElementById('btn-open-quick-fill-modal');
+  const btnCloseQuickFill = document.getElementById('modal-quick-fill-close');
+  const btnCancelQuickFill = document.getElementById('modal-quick-fill-cancel');
+  const btnAutoQuickFill = document.getElementById('btn-quick-fill-auto-populate');
+  const btnClearQuickFill = document.getElementById('btn-quick-fill-clear');
+  const btnSaveQuickFill = document.getElementById('btn-quick-fill-save');
+  const quickFillContainer = document.getElementById('quick-fill-cargos-container');
+
+  function openQuickFillModal() {
+    if (!modalQuickFill || !appState || !appState.cargos) return;
+    renderQuickFillModalRows();
+    modalQuickFill.style.display = 'flex';
+  }
+
+  function renderQuickFillModalRows() {
+    if (!quickFillContainer || !appState || !appState.cargos) return;
+    quickFillContainer.innerHTML = '';
+
+    let currentCat = '';
+    appState.cargos.forEach((cargo, idx) => {
+      if (cargo.category && cargo.category !== currentCat) {
+        currentCat = cargo.category;
+        const catDiv = document.createElement('div');
+        catDiv.style.cssText = 'background: #1e3a8a; color: #ffffff; font-weight: 900; font-size: 0.88rem; padding: 8px 14px; border-radius: 6px; margin: 16px 0 10px 0; text-transform: uppercase; letter-spacing: 0.3px;';
+        catDiv.textContent = currentCat;
+        quickFillContainer.appendChild(catDiv);
+      }
+
+      const hist = appState.history ? appState.history[cargo.id] : null;
+      const row = document.createElement('div');
+      row.style.cssText = 'background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 8px; padding: 12px 14px; margin-bottom: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);';
+
+      let inputHtml = '';
+      if (cargo.type === 'ancionato') {
+        const a1 = (hist && Array.isArray(hist.elected) && hist.elected[0]) ? hist.elected[0].name : '';
+        const a2 = (hist && Array.isArray(hist.elected) && hist.elected[1]) ? hist.elected[1].name : '';
+        const a3 = (hist && Array.isArray(hist.elected) && hist.elected[2]) ? hist.elected[2].name : '';
+        inputHtml = `
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 6px;">
+            <div>
+              <label style="font-size: 0.75rem; color: #475569; font-weight: 700;">Ancião 1:</label>
+              <input type="text" class="form-input qf-input" list="datalist-church-members" data-cargo-id="${cargo.id}" data-field="anciao-0" placeholder="Nome do 1º Ancião" value="${a1}">
+            </div>
+            <div>
+              <label style="font-size: 0.75rem; color: #475569; font-weight: 700;">Ancião 2:</label>
+              <input type="text" class="form-input qf-input" list="datalist-church-members" data-cargo-id="${cargo.id}" data-field="anciao-1" placeholder="Nome do 2º Ancião" value="${a2}">
+            </div>
+            <div>
+              <label style="font-size: 0.75rem; color: #475569; font-weight: 700;">Ancião 3:</label>
+              <input type="text" class="form-input qf-input" list="datalist-church-members" data-cargo-id="${cargo.id}" data-field="anciao-2" placeholder="Nome do 3º Ancião" value="${a3}">
+            </div>
+          </div>
+        `;
+      } else if (cargo.type === 'diaconos' || cargo.type === 'diaconisas') {
+        const leader = (hist && hist.elected) ? hist.elected.name : '';
+        const teamStr = (hist && hist.team && hist.team.length > 0) ? hist.team.map(t => t.name).join(', ') : '';
+        const isM = cargo.type === 'diaconos';
+        inputHtml = `
+          <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 6px;">
+            <div>
+              <label style="font-size: 0.75rem; color: #475569; font-weight: 700;">${isM ? 'Diretor de Diáconos' : 'Diretora de Diaconisas'}:</label>
+              <input type="text" class="form-input qf-input" list="datalist-church-members" data-cargo-id="${cargo.id}" data-field="leader" placeholder="Nome do(a) Diretor(a)" value="${leader}">
+            </div>
+            <div>
+              <label style="font-size: 0.75rem; color: #475569; font-weight: 700;">Associados(as) (separados por vírgula):</label>
+              <input type="text" class="form-input qf-input" data-cargo-id="${cargo.id}" data-field="team" placeholder="Ex: Nome 1, Nome 2" value="${teamStr}">
+            </div>
+          </div>
+        `;
+      } else {
+        const elected = (hist && hist.elected) ? hist.elected.name : '';
+        inputHtml = `
+          <div style="margin-top: 6px;">
+            <input type="text" class="form-input qf-input" list="datalist-church-members" data-cargo-id="${cargo.id}" data-field="individual" placeholder="Digite ou selecione o membro eleito..." value="${elected}">
+          </div>
+        `;
+      }
+
+      row.innerHTML = `
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;">
+          <strong style="color: var(--iasd-blue-dark); font-size: 0.95rem;">${cargo.name}</strong>
+          ${cargo.notes ? `<span style="font-size: 0.75rem; color: #64748b; font-style: italic;">${cargo.notes}</span>` : ''}
+        </div>
+        ${inputHtml}
+      `;
+      quickFillContainer.appendChild(row);
+    });
+  }
+
+  if (btnOpenQuickFill) {
+    btnOpenQuickFill.addEventListener('click', openQuickFillModal);
+  }
+  if (btnCloseQuickFill) {
+    btnCloseQuickFill.addEventListener('click', () => { modalQuickFill.style.display = 'none'; });
+  }
+  if (btnCancelQuickFill) {
+    btnCancelQuickFill.addEventListener('click', () => { modalQuickFill.style.display = 'none'; });
+  }
+
+  // Preenchimento Automático Inteligente
+  if (btnAutoQuickFill) {
+    btnAutoQuickFill.addEventListener('click', () => {
+      if (!appState || !appState.churchMembers || appState.churchMembers.length === 0) {
+        return showToast('Nenhum membro cadastrado na lista da igreja.', 'warning');
+      }
+
+      const memberCounts = {};
+      appState.churchMembers.forEach(m => { memberCounts[m] = 0; });
+
+      function pickMember(exclude = []) {
+        // Prioriza membros com 0 cargos (para todos participarem), depois com 1 cargo
+        const pool0 = appState.churchMembers.filter(m => (memberCounts[m] || 0) === 0 && !exclude.includes(m));
+        if (pool0.length > 0) {
+          const picked = pool0[Math.floor(Math.random() * pool0.length)];
+          memberCounts[picked] = (memberCounts[picked] || 0) + 1;
+          return picked;
+        }
+        const pool1 = appState.churchMembers.filter(m => (memberCounts[m] || 0) < 2 && !exclude.includes(m));
+        if (pool1.length > 0) {
+          const picked = pool1[Math.floor(Math.random() * pool1.length)];
+          memberCounts[picked] = (memberCounts[picked] || 0) + 1;
+          return picked;
+        }
+        return appState.churchMembers[Math.floor(Math.random() * appState.churchMembers.length)];
+      }
+
+      appState.cargos.forEach(cargo => {
+        if (cargo.type === 'ancionato') {
+          const m1 = pickMember();
+          const m2 = pickMember([m1]);
+          const m3 = pickMember([m1, m2]);
+          const inp0 = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="anciao-0"]`);
+          const inp1 = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="anciao-1"]`);
+          const inp2 = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="anciao-2"]`);
+          if (inp0) inp0.value = m1;
+          if (inp1) inp1.value = m2;
+          if (inp2) inp2.value = m3;
+        } else if (cargo.type === 'diaconos' || cargo.type === 'diaconisas') {
+          const leader = pickMember();
+          const t1 = pickMember([leader]);
+          const t2 = pickMember([leader, t1]);
+          const inpl = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="leader"]`);
+          const inpt = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="team"]`);
+          if (inpl) inpl.value = leader;
+          if (inpt) inpt.value = `${t1}, ${t2}`;
+        } else {
+          const elected = pickMember();
+          const inp = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="individual"]`);
+          if (inp) inp.value = elected;
+        }
+      });
+
+      showToast('Todos os 25 cargos foram preenchidos com membros da lista! Você pode revisar ou alterar antes de salvar.', 'success');
+      playChime('success');
+    });
+  }
+
+  // Limpar Campos
+  if (btnClearQuickFill) {
+    btnClearQuickFill.addEventListener('click', () => {
+      const inputs = quickFillContainer.querySelectorAll('.qf-input');
+      inputs.forEach(inp => { inp.value = ''; });
+      showToast('Campos limpos com sucesso.', 'info');
+    });
+  }
+
+  // Gravar Todos na Ata
+  if (btnSaveQuickFill) {
+    btnSaveQuickFill.addEventListener('click', () => {
+      if (!appState || !appState.cargos) return;
+
+      const items = [];
+      appState.cargos.forEach(cargo => {
+        if (cargo.type === 'ancionato') {
+          const inp0 = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="anciao-0"]`);
+          const inp1 = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="anciao-1"]`);
+          const inp2 = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="anciao-2"]`);
+          const a0 = inp0 ? inp0.value.trim() : '';
+          const a1 = inp1 ? inp1.value.trim() : '';
+          const a2 = inp2 ? inp2.value.trim() : '';
+          const anciaos = [a0, a1, a2].filter(Boolean);
+          items.push({ cargoId: cargo.id, anciaos });
+        } else if (cargo.type === 'diaconos' || cargo.type === 'diaconisas') {
+          const inpl = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="leader"]`);
+          const inpt = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="team"]`);
+          const leader = inpl ? inpl.value.trim() : '';
+          const teamRaw = inpt ? inpt.value.trim() : '';
+          const team = teamRaw ? teamRaw.split(',').map(s => s.trim()).filter(Boolean) : [];
+          items.push({ cargoId: cargo.id, electedName: leader, team });
+        } else {
+          const inp = quickFillContainer.querySelector(`input[data-cargo-id="${cargo.id}"][data-field="individual"]`);
+          const elected = inp ? inp.value.trim() : '';
+          items.push({ cargoId: cargo.id, electedName: elected });
+        }
+      });
+
+      socket.emit('quick_fill_all_cargos', { items });
+      modalQuickFill.style.display = 'none';
+      showToast('Gravando os 25 cargos na Ata oficial da Comissão...', 'success');
+      playChime('success');
     });
   }
 }

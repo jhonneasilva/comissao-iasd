@@ -80,170 +80,6 @@
     "Vera Lucia Dos Santos Brito De Souza",
     "Yasmin Vlasovas de Lima"
   ],
-  "cargos": [
-    {
-      "id": "cargo-1",
-      "name": "1. Ancionato",
-      "type": "ancionato",
-      "status": "pending",
-      "notes": "",
-      "targetAnciaosCount": 3
-    },
-    {
-      "id": "cargo-2",
-      "name": "2. Secretaria",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-3",
-      "name": "3. Tesouraria",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-4",
-      "name": "4. Diaconato (Diáconos)",
-      "type": "diaconos",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-5",
-      "name": "5. Diaconato (Diaconisas)",
-      "type": "diaconisas",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-6",
-      "name": "6. Ministério Pessoal",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-7",
-      "name": "7. Escola Sabatina",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-8",
-      "name": "8. Ministério Infantil",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-9",
-      "name": "9. Min. do Adolescente",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-10",
-      "name": "10. Ministério Jovem",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-11",
-      "name": "11. Aventureiros",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-12",
-      "name": "12. Desbravadores",
-      "type": "individual",
-      "status": "completed",
-      "notes": ""
-    },
-    {
-      "id": "cargo-13",
-      "name": "13. Música",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-14",
-      "name": "14. Comunicação",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-15",
-      "name": "15. Audio-Visual",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-16",
-      "name": "16. ASA (Ação Solidária Adventista)",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-17",
-      "name": "17. Saúde",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-18",
-      "name": "18. Família",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-19",
-      "name": "19. Ministério da Mulher",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-20",
-      "name": "20. Terceira Idade",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-21",
-      "name": "21. Recepção",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-22",
-      "name": "22. Patrimônio",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    },
-    {
-      "id": "cargo-23",
-      "name": "23. Mordomia",
-      "type": "individual",
-      "status": "pending",
-      "notes": ""
-    }
-  ],
   "users": [
     {
       "username": "pastor",
@@ -331,38 +167,209 @@
     }
   },
   "lastResult": null,
-  "history": {
-    "cargo-12": {
-      "cargoId": "cargo-12",
-      "cargoName": "12. Desbravadores",
-      "cargoType": "individual",
+  "history": {},
+  "memberSurveys": {},
+  "cargos": [
+    {
+      "id": "cargo-1",
+      "name": "1. Anciãos",
+      "category": "1. Liderança Espiritual e Serviços de Culto",
+      "type": "ancionato",
+      "status": "pending",
       "notes": "",
-      "elected": {
-        "id": "cand_1795895963494_124",
-        "name": "Adriana Ribeiro Da Cruz",
-        "votes": 2
-      },
-      "team": [],
-      "ranking": [
-        {
-          "id": "cand_1795895963494_124",
-          "name": "Adriana Ribeiro Da Cruz",
-          "votes": 2
-        },
-        {
-          "id": "cand_1795895961596_335",
-          "name": "Antonia Dayane Vital De Jesus",
-          "votes": 0
-        },
-        {
-          "id": "cand_1795895982584_963",
-          "name": "Elaine Mendes Macario de Moraes",
-          "votes": 0
-        }
-      ],
-      "completedAt": "28/11/2026, 17:03:22",
-      "round": 1
+      "targetAnciaosCount": 3
+    },
+    {
+      "id": "cargo-2",
+      "name": "2. Diáconos (Diretor e Associados)",
+      "category": "1. Liderança Espiritual e Serviços de Culto",
+      "type": "diaconos",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-3",
+      "name": "3. Diaconisas (Diretora e Associadas)",
+      "category": "1. Liderança Espiritual e Serviços de Culto",
+      "type": "diaconisas",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-4",
+      "name": "4. Ministério da Recepção",
+      "category": "1. Liderança Espiritual e Serviços de Culto",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-5",
+      "name": "5. Ministério da Música",
+      "category": "1. Liderança Espiritual e Serviços de Culto",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-6",
+      "name": "6. Secretaria",
+      "category": "2. Administração e Infraestrutura",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-7",
+      "name": "7. Tesouraria",
+      "category": "2. Administração e Infraestrutura",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-8",
+      "name": "8. Comunicação",
+      "category": "2. Administração e Infraestrutura",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-9",
+      "name": "9. Zeladoria / Patrimônio",
+      "category": "2. Administração e Infraestrutura",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-10",
+      "name": "10. Escola Sabatina",
+      "category": "3. Discipulado, Ensino e Missão",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-11",
+      "name": "11. Ministério Pessoal",
+      "category": "3. Discipulado, Ensino e Missão",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-12",
+      "name": "12. Coordenador(a) de Interessados",
+      "category": "3. Discipulado, Ensino e Missão",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-13",
+      "name": "13. Mordomia Cristã",
+      "category": "3. Discipulado, Ensino e Missão",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-14",
+      "name": "14. Publicações e Espírito de Profecia",
+      "category": "3. Discipulado, Ensino e Missão",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-15",
+      "name": "15. Ministério da Criança",
+      "category": "4. Novas Gerações",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-16",
+      "name": "16. Ministério do Adolescente",
+      "category": "4. Novas Gerações",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-17",
+      "name": "17. Ministério Jovem",
+      "category": "4. Novas Gerações",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-18",
+      "name": "18. Clube de Desbravadores",
+      "category": "4. Novas Gerações",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-19",
+      "name": "19. Clube de Aventureiros",
+      "category": "4. Novas Gerações",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-20",
+      "name": "20. Ministério da Família",
+      "category": "5. Ministérios Especializados e Ação Social",
+      "type": "individual",
+      "status": "pending",
+      "notes": "Promove o fortalecimento conjugal, educação de filhos, encontros de casais e apoio familiar."
+    },
+    {
+      "id": "cargo-21",
+      "name": "21. Ministério da Mulher",
+      "category": "5. Ministérios Especializados e Ação Social",
+      "type": "individual",
+      "status": "pending",
+      "notes": "Desenvolve projetos espirituais, missionários e de apoio voltados às mulheres da igreja e comunidade."
+    },
+    {
+      "id": "cargo-22",
+      "name": "22. Ministério da Saúde",
+      "category": "5. Ministérios Especializados e Ação Social",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-23",
+      "name": "23. Ação Solidária Adventista",
+      "category": "5. Ministérios Especializados e Ação Social",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-24",
+      "name": "24. Ministério Adventista das Possibilidades (MAP)",
+      "category": "5. Ministérios Especializados e Ação Social",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
+    },
+    {
+      "id": "cargo-25",
+      "name": "25. Assuntos Públicos e Liberdade Religiosa",
+      "category": "5. Ministérios Especializados e Ação Social",
+      "type": "individual",
+      "status": "pending",
+      "notes": ""
     }
-  },
-  "memberSurveys": {}
+  ]
 }
