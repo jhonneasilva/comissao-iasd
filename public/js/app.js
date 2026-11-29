@@ -1834,46 +1834,6 @@ function renderAtaDocument() {
       textListDiv.appendChild(p);
     });
   }
-
-  // Tabela Completa mantida
-  const tbody = document.getElementById('ata-table-body');
-  if (tbody) {
-    tbody.innerHTML = '';
-    appState.cargos.forEach(cargo => {
-      const hist = appState.history ? appState.history[cargo.id] : null;
-      const tr = document.createElement('tr');
-
-      let electedText = '<span style="color: #94a3b8; font-style: italic;">Pendente de votação</span>';
-      let notesText = cargo.notes || '-';
-
-      if (hist && hist.elected) {
-        if (cargo.type === 'diaconos' || cargo.type === 'diaconisas') {
-          const teamNames = hist.team && hist.team.length > 0 
-            ? hist.team.map(t => t.name).join(', ') 
-            : 'Nenhum adicional';
-          electedText = `
-            <strong>Líder/Diretor(a):</strong> ${hist.elected.name}<br>
-            <strong>Equipe:</strong> ${teamNames}
-          `;
-        } else if (cargo.type === 'ancionato') {
-          if (Array.isArray(hist.elected)) {
-            electedText = `<strong>Anciãos Eleitos:</strong> ${hist.elected.map(a => a.name).join(', ')}`;
-          } else {
-            electedText = `<strong>Ancião:</strong> ${hist.elected.name}`;
-          }
-        } else {
-          electedText = `<strong>${hist.elected.name}</strong>`;
-        }
-      }
-
-      tr.innerHTML = `
-        <td style="font-weight: 600; color: var(--iasd-blue-dark);">${cargo.name}</td>
-        <td>${electedText}</td>
-        <td style="font-size: 0.88rem; color: #475569;">${notesText}</td>
-      `;
-      tbody.appendChild(tr);
-    });
-  }
 }
 
 // 12. Gestão de Usuários
