@@ -843,6 +843,7 @@ body {
 /* Relatório e Ata para Impressão */
 .ata-container {
   background: #fff;
+  color: #000000;
   padding: 36px 40px;
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-md);
@@ -854,12 +855,12 @@ body {
   text-align: center;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 2px solid var(--iasd-blue-primary);
+  border-bottom: 2px solid #000000;
 }
 
 .ata-header h2 {
   font-size: 1.5rem;
-  color: var(--iasd-blue-dark);
+  color: #000000;
   font-weight: 800;
 }
 

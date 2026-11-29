@@ -530,65 +530,63 @@
       </div>
 
       <!-- DOCUMENTO IMPRESSO OFICIAL -->
-      <div class="ata-container" id="ata-print-document" style="background: #fff; padding: 40px; border-radius: var(--radius-md); box-shadow: 0 4px 20px rgba(0,0,0,0.06);">
-        <!-- LOGO OFICIAL DA IGREJA ADVENTISTA DO SÉTIMO DIA -->
-        <div style="text-align: center; margin-bottom: 22px;">
-          <img src="img/logo-iasd.png" alt="Igreja Adventista do Sétimo Dia" style="max-height: 80px; max-width: 320px; object-fit: contain; margin: 0 auto; display: block;">
+      <div class="ata-container" id="ata-print-document" style="background: #fff; padding: 40px; border-radius: var(--radius-md); box-shadow: 0 4px 20px rgba(0,0,0,0.06); color: #000000;">
+        <!-- LOGO NO CANTO SUPERIOR À DIREITA (ALTURA 2,20cm x LARGURA 3,40cm) -->
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 14px;">
+          <img src="img/logo-iasd.png" alt="Igreja Adventista do Sétimo Dia" style="height: 2.20cm; width: 3.40cm; object-fit: contain; display: block;">
         </div>
 
-        <div class="ata-header" style="text-align: center; margin-bottom: 24px; border-bottom: 2px solid #e2e8f0; padding-bottom: 16px;">
-          <h2 style="font-size: 1.3rem; font-weight: 900; color: #0f172a; text-transform: uppercase; margin-bottom: 6px;">
+        <div class="ata-header" style="text-align: center; margin-bottom: 24px; border-bottom: 2px solid #000000; padding-bottom: 16px;">
+          <h2 style="font-size: 1.3rem; font-weight: 900; color: #000000; text-transform: uppercase; margin-bottom: 6px;">
             ATA DA REUNIÃO REGULAR DA <span id="ata-doc-church-name">IASD VILA EDNA</span>
           </h2>
-          <h3 style="font-size: 1.05rem; font-weight: 800; color: #334155; text-transform: uppercase;">
+          <h3 style="font-size: 1.05rem; font-weight: 800; color: #000000; text-transform: uppercase;">
             REALIZADA SÁBADO DIA <span id="ata-doc-date">--/--/----</span> – <span id="ata-doc-start-time">10H30</span>
           </h3>
         </div>
 
-        <p style="font-size: 0.95rem; line-height: 1.6; text-align: justify; text-transform: uppercase; margin-bottom: 16px; color: #1e293b;">
-          O PASTOR <strong id="ata-doc-pastor-header">DIEGO GASPAR BISPO</strong> APRESENTOU À ASSEMBLEIA REUNIDA NA DATA ACIMA AS SEGUINTES RECOMENDAÇÕES DA COMISSÃO DA IGREJA:
+        <p style="font-size: 0.95rem; line-height: 1.6; text-align: justify; text-transform: uppercase; margin-bottom: 16px; color: #000000;">
+          O PASTOR <strong id="ata-doc-pastor-header" style="color: #000000;">DIEGO GASPAR BISPO</strong> APRESENTOU À ASSEMBLEIA REUNIDA NA DATA ACIMA AS SEGUINTES RECOMENDAÇÕES DA COMISSÃO DA IGREJA:
         </p>
 
-        <p style="font-size: 0.95rem; line-height: 1.6; text-align: justify; font-weight: 700; margin-bottom: 24px; color: #0f172a; background: #f8fafc; padding: 14px; border-left: 4px solid var(--iasd-blue-primary);">
+        <p style="font-size: 0.95rem; line-height: 1.6; text-align: justify; font-weight: 700; margin-bottom: 24px; color: #000000; background: #ffffff; padding: 12px 0;">
           VOTO <span id="ata-doc-voto-num">2025-075</span> - VOTADO ACEITAR A RECOMENDAÇÃO DA COMISSÃO DA IGREJA E APROVAR A NOMEAÇÃO DOS SEGUINTES NOMES DOS MEMBROS ABAIXO PARA EXERCEREM OS RESPECTIVOS CARGOS PARA <span id="ata-doc-ano">2026</span>.
         </p>
 
         <!-- FORMATO OFICIAL EM TEXTO PADRÃO IASD (DOCX) -->
-        <div id="ata-official-text-list" style="margin-bottom: 26px; line-height: 2; font-size: 0.98rem; color: #0f172a;"></div>
-
-
+        <div id="ata-official-text-list" style="margin-bottom: 26px; line-height: 2; font-size: 0.98rem; color: #000000;"></div>
 
         <!-- MEMBROS DA COMISSÃO PRESENTES (PASTOR PRESIDENTE, SECRETÁRIO E MEMBROS) -->
-        <div style="margin-top: 24px; font-size: 0.88rem; line-height: 1.6; border: 1.5px solid #cbd5e1; border-radius: var(--radius-sm); padding: 14px; background: #f8fafc;">
-          <strong style="color: var(--iasd-blue-dark);">👥 Membros da Comissão de Nomeações que Deliberaram:</strong><br>
-          <span id="ata-doc-commission-members" style="color: #334155;">--</span>
+        <div style="margin-top: 24px; font-size: 0.88rem; line-height: 1.6; border: 1.5px solid #000000; border-radius: var(--radius-sm); padding: 14px; background: #ffffff; color: #000000;">
+          <strong style="color: #000000;">👥 Membros da Comissão de Nomeações que Deliberaram:</strong><br>
+          <span id="ata-doc-commission-members" style="color: #000000;">--</span>
         </div>
 
         <!-- ENCERRAMENTO E ORAÇÃO -->
-        <div style="margin-top: 28px;">
-          <p style="font-size: 0.95rem; font-weight: 800; text-transform: uppercase; margin-bottom: 6px; color: #0f172a;">
+        <div style="margin-top: 28px; color: #000000;">
+          <p style="font-size: 0.95rem; font-weight: 800; text-transform: uppercase; margin-bottom: 6px; color: #000000;">
             A COMISSÃO ENCERROU ÀS <span id="ata-doc-end-time">--H--</span> COM ORAÇÃO PROFERIDA PELO <span id="ata-doc-prayer-name">PASTOR DIEGO GASPAR BISPO</span>.
           </p>
-          <p style="font-size: 0.95rem; font-weight: 800; text-transform: uppercase; margin-bottom: 14px; color: #0f172a;">
+          <p style="font-size: 0.95rem; font-weight: 800; text-transform: uppercase; margin-bottom: 14px; color: #000000;">
             ORAÇÃO FINAL: <span id="ata-doc-prayer-name-2">PASTOR DIEGO GASPAR BISPO</span>
           </p>
-          <p style="font-size: 0.82rem; font-style: italic; color: #64748b; margin-bottom: 40px;">
+          <p style="font-size: 0.82rem; font-style: italic; color: #000000; margin-bottom: 40px;">
             ESTA ATA FOI IMPRESSA ELETRÔNICAMENTE, NÃO CONTÉM EMENDAS OU RASURAS E SERÁ ASSINADA PELO PASTOR E SECRETÁRIO DA IGREJA.
           </p>
         </div>
 
         <!-- ASSINATURAS DO PASTOR E SECRETÁRIO -->
-        <div class="ata-signatures" style="margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px;">
+        <div class="ata-signatures" style="margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; color: #000000;">
           <div style="text-align: center;">
-            <div class="signature-line" style="border-top: 1.5px solid #000; padding-top: 8px; font-size: 0.92rem;">
-              <strong id="ata-sig-pastor-name" style="text-transform: uppercase;">DIEGO GASPAR BISPO</strong><br>
-              <span style="font-size: 0.82rem; color: #475569;">PASTOR DA IGREJA</span>
+            <div class="signature-line" style="border-top: 1.5px solid #000000; padding-top: 8px; font-size: 0.92rem; color: #000000;">
+              <strong id="ata-sig-pastor-name" style="text-transform: uppercase; color: #000000;">DIEGO GASPAR BISPO</strong><br>
+              <span style="font-size: 0.82rem; color: #000000;">PASTOR DA IGREJA</span>
             </div>
           </div>
           <div style="text-align: center;">
-            <div class="signature-line" style="border-top: 1.5px solid #000; padding-top: 8px; font-size: 0.92rem;">
-              <strong id="ata-sig-sec-name" style="text-transform: uppercase;">RODRIGO FERREIRA COSTA</strong><br>
-              <span style="font-size: 0.82rem; color: #475569;">SECRETÁRIO DA IGREJA</span>
+            <div class="signature-line" style="border-top: 1.5px solid #000000; padding-top: 8px; font-size: 0.92rem; color: #000000;">
+              <strong id="ata-sig-sec-name" style="text-transform: uppercase; color: #000000;">RODRIGO FERREIRA COSTA</strong><br>
+              <span style="font-size: 0.82rem; color: #000000;">SECRETÁRIO DA IGREJA</span>
             </div>
           </div>
         </div>

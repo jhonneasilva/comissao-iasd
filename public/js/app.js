@@ -1814,23 +1814,24 @@ function renderAtaDocument() {
       const p = document.createElement('p');
       p.style.margin = '4px 0';
       p.style.lineHeight = '1.7';
+      p.style.color = '#000000';
 
-      let names = '<span style="color: #94a3b8; font-style: italic;">_______________________ (Pendente)</span>';
+      let names = '<span style="color: #000000; font-style: italic;">_______________________ (Pendente)</span>';
       if (hist && hist.elected) {
         if (cargo.type === 'ancionato') {
           names = Array.isArray(hist.elected) 
-            ? hist.elected.map(a => `<strong style="color: #0f172a;">${a.name.toUpperCase()}</strong>`).join(', ') 
-            : `<strong style="color: #0f172a;">${hist.elected.name.toUpperCase()}</strong>`;
+            ? hist.elected.map(a => `<strong style="color: #000000;">${a.name.toUpperCase()}</strong>`).join(', ') 
+            : `<strong style="color: #000000;">${hist.elected.name.toUpperCase()}</strong>`;
         } else if (hist.team && hist.team.length > 0) {
-          names = `<strong style="color: #0f172a;">${hist.elected.name.toUpperCase()}</strong> (Equipe: ${hist.team.map(t => t.name.toUpperCase()).join(', ')})`;
+          names = `<strong style="color: #000000;">${hist.elected.name.toUpperCase()}</strong> (Equipe: ${hist.team.map(t => t.name.toUpperCase()).join(', ')})`;
         } else {
-          names = `<strong style="color: #0f172a;">${hist.elected.name.toUpperCase()}</strong>`;
+          names = `<strong style="color: #000000;">${hist.elected.name.toUpperCase()}</strong>`;
         }
       }
 
       // Nome limpo do cargo
       const cleanCargoName = cargo.name.replace(/^[0-9]+\.\s*/, '');
-      p.innerHTML = `<span style="font-weight: 700; color: #1e3a8a;">${cleanCargoName}:</span> ${names}`;
+      p.innerHTML = `<span style="font-weight: 700; color: #000000;">${cleanCargoName}:</span> ${names}`;
       textListDiv.appendChild(p);
     });
   }
