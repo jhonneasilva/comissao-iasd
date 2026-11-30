@@ -403,145 +403,19 @@
         return;
       }
 
-      // 2. ESTADO: INDICAÇÕES (Fluxo Sequencial com Apoio)
+      // 2. ESTADO: INDICAÇÕES (Indicações Livres & Apoio Verbal no Plenário)
       if (status === 'INDICATIONS') {
         const approvedCandidates = appState.candidates || [];
-        const currentSug = appState.currentSuggestion;
 
-        let sugBannerHtml = '';
-        if (currentSug) {
-          const sup = appState.supportSummary;
-          const simCount = sup ? sup.simCount : 0;
-          const naoCount = sup ? sup.naoCount : 0;
-          const totCount = sup ? sup.totalVotes : 0;
-          const eligCount = sup ? sup.eligibleCount : 0;
-          const allVoted = sup && sup.allSupportVoted;
-          const isApproved = sup && sup.supportApproved;
-
-          let surveyChipHtml = '';
-          if (currentSug.survey && (currentSug.survey.preferenceType || currentSug.survey.preferredRoles || currentSug.survey.notes)) {
-            const surv = currentSug.survey;
-            let prefTxt = '🤝 Disponível para Líder ou Equipe';
-            let prefBadgeStyle = 'background: #fef9c3; color: #854d0e; border: 2px solid #fde047;';
-            if (surv.preferenceType === 'lider') {
-              prefTxt = '👑 Desejo de ser Líder';
-              prefBadgeStyle = 'background: #dbeafe; color: #1e40af; border: 2px solid #93c5fd;';
-            } else if (surv.preferenceType === 'equipe') {
-              prefTxt = '👥 Fazer parte da Equipe';
-              prefBadgeStyle = 'background: #dcfce7; color: #166534; border: 2px solid #86efac;';
-            }
-            surveyChipHtml = `
-              <div style="max-width: 800px; margin: 16px auto; background: #ffffff; border: 2px solid #cbd5e1; border-radius: 14px; padding: 16px 22px; text-align: left; font-size: 1.05rem; color: #0f172a; box-shadow: 0 4px 12px rgba(0,0,0,0.05);">
-                <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; flex-wrap: wrap;">
-                  <span style="font-weight: 900; color: #475569; font-size: 0.95rem; text-transform: uppercase;">📋 Identificação Prévia da Pesquisa:</span>
-                  <span style="font-weight: 900; padding: 4px 14px; border-radius: 20px; font-size: 1rem; ${prefBadgeStyle}">${prefTxt}</span>
-                </div>
-                ${surv.preferredRoles ? `<div style="font-size: 1.05rem; color: #0f172a; margin-top: 6px;">📌 <strong>Cargo de Interesse:</strong> ${surv.preferredRoles}</div>` : ''}
-                ${surv.notes ? `<div style="font-size: 0.95rem; color: #475569; font-style: italic; margin-top: 4px;">💬 ${surv.notes}</div>` : ''}
-                <div style="font-size: 0.85rem; color: #64748b; margin-top: 8px; border-top: 1.5px solid #f1f5f9; padding-top: 6px;">
-                  <em>(Nota consultiva prévia. A comissão de nomeações tem total soberania para deliberar).</em>
-                </div>
-              </div>
-            `;
-          }
-
-          if (allVoted) {
-            if (isApproved) {
-              // Todos votaram e FOI APOIADO
-              sugBannerHtml = `
-                <div class="telao-sugestao-highlight" style="border: 4px solid #16a34a; background: #f0fdf4;">
-                  <span style="background: #16a34a; color: #fff; font-weight: 900; font-size: 1.15rem; padding: 8px 26px; border-radius: 30px; text-transform: uppercase;">
-                    ✅ APOIO CONFIRMADO PELO PLENÁRIO!
-                  </span>
-                  <h3 class="candidate-highlight-name">
-                    👤 ${currentSug.candidateName}
-                  </h3>
-                  <p style="font-size: 1.35rem; color: #166534; font-weight: 700; margin-bottom: 12px;">
-                    Sugerido por: <strong>${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''}
-                  </p>
-                  ${surveyChipHtml}
-                  <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
-                    <span class="badge-support-yes">👍 ${simCount} Apoios</span>
-                    <span class="badge-support-no">👎 ${naoCount} Contrários</span>
-                    <span class="badge-support-total">(100% dos membros votaram)</span>
-                  </div>
-                  <p style="font-size: 1.25rem; color: #15803d; margin-top: 18px; font-weight: 800;">
-                    A indicação obteve apoio da maioria! O Secretário pode confirmar na cédula oficial.
-                  </p>
-                </div>
-              `;
-            } else {
-              // Todos votaram e NÃO FOI APOIADO
-              sugBannerHtml = `
-                <div class="telao-sugestao-highlight" style="border: 4px solid #dc2626; background: #fef2f2;">
-                  <span style="background: #dc2626; color: #fff; font-weight: 900; font-size: 1.15rem; padding: 8px 26px; border-radius: 30px; text-transform: uppercase;">
-                    ❌ NÃO OBTEVE APOIO DO PLENÁRIO
-                  </span>
-                  <h3 class="candidate-highlight-name">
-                    👤 ${currentSug.candidateName}
-                  </h3>
-                  <p style="font-size: 1.35rem; color: #991b1b; font-weight: 700; margin-bottom: 12px;">
-                    Sugerido por: <strong>${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''}
-                  </p>
-                  ${surveyChipHtml}
-                  <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
-                    <span class="badge-support-no">👎 ${naoCount} Contrários</span>
-                    <span class="badge-support-yes">👍 ${simCount} Apoios</span>
-                    <span class="badge-support-total">(100% dos membros votaram)</span>
-                  </div>
-                  <p style="font-size: 1.25rem; color: #b91c1c; margin-top: 18px; font-weight: 800;">
-                    A indicação não obteve apoio da maioria. O plenário indicará outro irmão.
-                  </p>
-                </div>
-              `;
-            }
-          } else {
-            // Votação de apoio ainda em andamento
-            sugBannerHtml = `
-              <div class="telao-sugestao-highlight">
-                <span style="background: #d97706; color: #ffffff; font-weight: 900; font-size: 1.1rem; padding: 6px 22px; border-radius: 20px; text-transform: uppercase;">
-                  🔔 PEDIDO DE APOIO EM ANDAMENTO
-                </span>
-                <h3 class="candidate-highlight-name">
-                  👤 ${currentSug.candidateName}
-                </h3>
-                <p style="font-size: 1.35rem; color: #92400e; font-weight: 700; margin-bottom: 12px;">
-                  Sugerido por: <strong style="color: #0f172a;">${currentSug.suggestedByName}</strong> ${currentSug.timestamp ? `às ${currentSug.timestamp}` : ''}
-                </p>
-                ${surveyChipHtml}
-                <div style="margin-top: 20px; display: flex; justify-content: center; gap: 20px; flex-wrap: wrap;">
-                  <span class="badge-support-yes">👍 ${simCount} apoiaram</span>
-                  <span class="badge-support-no">👎 ${naoCount} contrários</span>
-                  <span class="badge-support-total">(${totCount} de ${eligCount} membros votaram)</span>
-                </div>
-                <p style="font-size: 1.2rem; color: #1e293b; margin-top: 16px; font-weight: 800;">
-                  ⏳ Membros da comissão votando no celular... (Faltam ${eligCount - totCount} votos)
-                </p>
-              </div>
-            `;
-          }
-        } else {
-          sugBannerHtml = `
-            <div style="background: #eff6ff; padding: 24px 30px; border-radius: 16px; border: 2.5px solid #bfdbfe; border-left: 8px solid var(--blue-primary); margin-bottom: 24px;">
-              <h3 style="font-size: 1.5rem; color: var(--blue-primary); font-weight: 900;">
-                👉 Pauta Aberta para Indicações
-              </h3>
-              <p style="font-size: 1.2rem; color: #1e293b; margin-top: 6px; font-weight: 600;">
-                Membros da comissão podem clicar em <strong>"Indicar"</strong> ao lado do nome desejado no celular.
-              </p>
-            </div>
-          `;
-        }
-
-        let approvedHtml = '';
+        let candidatesHtml = '';
         if (approvedCandidates.length === 0) {
-          approvedHtml = `<p style="color: #64748b; font-size: 1.15rem; font-style: italic; padding: 12px;">Nenhum nome com apoio aprovado ainda. Aguardando a comissão registrar os apoios.</p>`;
+          candidatesHtml = `<p style="color: #64748b; font-size: 1.25rem; font-style: italic; padding: 20px; text-align: center;">Nenhum nome indicado ainda. Membros da comissão podem clicar em <strong>"Indicar"</strong> em seus celulares.</p>`;
         } else {
-          approvedHtml = approvedCandidates.map(c => `
+          candidatesHtml = approvedCandidates.map(c => `
             <div class="telao-name-tag">
               <span>👤 ${c.name}</span>
               <span style="font-size: 0.95rem; font-weight: 900; background: #dcfce7; color: #166534; border: 2px solid #86efac; padding: 6px 16px; border-radius: 20px;">
-                COM APOIO CONFIRMADO
+                INDICADO PARA VOTAÇÃO
               </span>
             </div>
           `).join('');
@@ -553,13 +427,20 @@
             <h2 class="telao-cargo-name">${cargo.name}</h2>
           </div>
 
-          ${sugBannerHtml}
+          <div style="background: #eff6ff; padding: 22px 28px; border-radius: 16px; border: 2.5px solid #bfdbfe; border-left: 8px solid var(--blue-primary); margin-bottom: 24px;">
+            <h3 style="font-size: 1.45rem; color: var(--blue-primary); font-weight: 900; margin-bottom: 6px;">
+              👉 Pauta Aberta para Indicações
+            </h3>
+            <p style="font-size: 1.15rem; color: #1e293b; font-weight: 600;">
+              Membros da comissão podem indicar nomes livremente através do celular. O plenário avalia o apoio verbalmente e o Secretário prepara a cédula para votação.
+            </p>
+          </div>
 
           <div class="telao-box">
             <div class="telao-box-title">
-              <span>✅</span> Nomes com Apoio Aprovados para Votação (${approvedCandidates.length})
+              <span>📋</span> Nomes Indicados para Votação (${approvedCandidates.length})
             </div>
-            <div>${approvedHtml}</div>
+            <div>${candidatesHtml}</div>
           </div>
         `;
         return;

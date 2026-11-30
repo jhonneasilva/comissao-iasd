@@ -475,15 +475,12 @@ function getSanitizedStateForUser(username) {
     activeRound: state.activeRound,
     sessionStatus: state.sessionStatus,
     candidates: state.candidates,
-    currentSuggestion: state.currentSuggestion ? {
-      ...state.currentSuggestion,
-      survey: (state.memberSurveys && (state.memberSurveys[state.currentSuggestion.candidateName] || state.memberSurveys[normalizeText(state.currentSuggestion.candidateName)])) || null
-    } : null, // Indicação ativa com trava e nota da pesquisa
-    supportSummary: supportSummary, // Votação de apoio do plenário (quem indicou não vota, pastor não vota)
-    hasUserIndicatedForCurrentCargo: hasUserIndicatedForCurrentCargo, // Regra: 1 indicação por membro
-    userIndicatedCandidateName: userIndicatedCandidateName,
-    indicationsCountForCurrentCargo: indicationsCount,
-    indicationsMapForCurrentCargo: (user && (user.role === 'pastor' || user.role === 'secretario')) ? cargoIndications : {},
+    currentSuggestion: null,
+    supportSummary: null,
+    hasUserIndicatedForCurrentCargo: false, // Sem restrição de quantidade por membro
+    userIndicatedCandidateName: null,
+    indicationsCountForCurrentCargo: 0,
+    indicationsMapForCurrentCargo: {},
     targetAnciaosCount: state.targetAnciaosCount,
     hasUserVoted: hasUserVoted,
     totalVoters: totalVoters,
@@ -717,7 +714,7 @@ io.on('connection', (socket) => {
     broadcastState();
   });
 
-  // 3. FLUXO SEQUENCIAL COM TRAVA E BIP: MEMBRO CLICA EM "INDICAR"
+  // 3. INDICAÇÃO DE CANDIDATO: SEM RESTRIÇÃO DE QUANTIDADE E SEM VOTO DE APOIO ELETRÔNICO
   socket.on('suggest_candidate', (payload, callback) => {
     const data = (typeof payload === 'object' && payload !== null) ? payload : { name: payload };
     const name = data.name;
@@ -740,28 +737,6 @@ io.on('connection', (socket) => {
 
     if (state.sessionStatus !== 'INDICATIONS' || !state.activeCargoId) {
       const err = 'O cargo não está na fase de indicações no momento.';
-      socket.emit('error_message', err);
-      if (typeof callback === 'function') callback({ success: false, message: err });
-      return;
-    }
-
-    // REGRA DE OURO: 1 ÚNICA INDICAÇÃO POR MEMBRO POR CARGO
-    if (!state.indicationsByCargo) state.indicationsByCargo = {};
-    if (!state.indicationsByCargo[state.activeCargoId]) {
-      state.indicationsByCargo[state.activeCargoId] = {};
-    }
-    const cargoIndications = state.indicationsByCargo[state.activeCargoId];
-
-    if (cargoIndications[user.username]) {
-      const err = `Você já indicou "${cargoIndications[user.username]}" para este cargo. Cada membro pode indicar apenas 1 nome por rodada.`;
-      socket.emit('error_message', err);
-      if (typeof callback === 'function') callback({ success: false, message: err });
-      return;
-    }
-
-    // TRAVA SEQUENCIAL: Se já houver um nome sendo avaliado, ninguém mais pode indicar
-    if (state.currentSuggestion) {
-      const err = `Aguarde a avaliação da indicação de "${state.currentSuggestion.candidateName}". O Secretário precisa registrar o apoio da comissão.`;
       socket.emit('error_message', err);
       if (typeof callback === 'function') callback({ success: false, message: err });
       return;
@@ -790,132 +765,34 @@ io.on('connection', (socket) => {
       return;
     }
 
-    // Registra que este membro utilizou sua indicação para este cargo
-    cargoIndications[user.username] = trimmed;
-
-    // Registra a indicação como ativa com trava e votação de apoio zerada
-    state.currentSuggestion = {
-      id: 'sug_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-      candidateName: trimmed,
-      suggestedByUsername: user.username,
+    // ADICIONA DIRETO AOS CANDIDATOS DA VOTAÇÃO (Sem trava, sem limite de indicações por membro)
+    const candidate = {
+      id: 'cand_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+      name: trimmed,
       suggestedByName: user.name,
-      cargosAlready: currentAssigned,
-      timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-      supportVotes: {} // { [username]: 'sim' | 'nao' }
+      cargosAlready: currentAssigned
     };
+    state.candidates.push(candidate);
 
-    console.log(`🔔 INDICAÇÃO RECEBIDA: ${trimmed} por ${user.name}`);
+    console.log(`🔔 INDICAÇÃO INCLUÍDA: ${trimmed} por ${user.name}`);
 
-    // EMITE O BIP SONORO PARA TODOS OS DISPOSITIVOS (incluindo o Telão)
+    // BIP sonoro no Telão e celulares
     io.emit('new_indication_bip', {
       candidateName: trimmed,
       suggestedByName: user.name
     });
 
     if (typeof callback === 'function') {
-      callback({ success: true, message: `Indicação de ${trimmed} enviada! O Pastor está pedindo apoio do plenário...` });
+      callback({ success: true, message: `Indicação de ${trimmed} incluída na cédula com sucesso!` });
     }
     broadcastState();
   });
 
-  // VOTAÇÃO DE APOIO DO PLENÁRIO (Secretário e membros votam; autor não vota; Pastor não vota)
-  socket.on('vote_support', ({ support }, callback) => {
-    let user = socket.data && socket.data.user;
-    if (!user) {
-      const err = 'Sessão expirada. Faça login novamente.';
-      socket.emit('error_message', err);
-      if (typeof callback === 'function') callback({ success: false, message: err });
-      return;
-    }
-
-    // REGRA IASD: O Pastor preside a comissão e NÃO emite voto
-    if (user.role === 'pastor') {
-      const err = 'O Pastor preside os trabalhos da comissão e não emite voto de apoio.';
-      socket.emit('error_message', err);
-      if (typeof callback === 'function') callback({ success: false, message: err });
-      return;
-    }
-
-    if (!state.currentSuggestion) {
-      const err = 'Nenhuma indicação aguardando apoio no momento.';
-      socket.emit('error_message', err);
-      if (typeof callback === 'function') callback({ success: false, message: err });
-      return;
-    }
-
-    // REGRA DE OURO: Quem indicou não pode dar apoio (precisam ser os outros membros)
-    if (user.username === state.currentSuggestion.suggestedByUsername) {
-      const err = 'Você é quem indicou este nome. O apoio deve ser concedido pelos demais membros.';
-      socket.emit('error_message', err);
-      if (typeof callback === 'function') callback({ success: false, message: err });
-      return;
-    }
-
-    // REGRA DE OURO: Uma vez apoiado não pode mudar, uma vez não apoiado não pode mudar!
-    if (!state.currentSuggestion.supportVotes) {
-      state.currentSuggestion.supportVotes = {};
-    }
-
-    if (state.currentSuggestion.supportVotes[user.username]) {
-      const currentChoice = state.currentSuggestion.supportVotes[user.username] === 'sim' ? '👍 Eu Apoio' : '👎 Não Apoio';
-      const err = `Você já registrou seu voto (${currentChoice}). O voto de apoio é definitivo e não pode ser alterado.`;
-      socket.emit('error_message', err);
-      if (typeof callback === 'function') callback({ success: false, message: err });
-      return;
-    }
-
-    const voteVal = support ? 'sim' : 'nao';
-    state.currentSuggestion.supportVotes[user.username] = voteVal;
-
-    console.log(`👍 Apoio registrado: ${user.name} (${user.role}) votou ${voteVal.toUpperCase()} para ${state.currentSuggestion.candidateName}`);
-
-    if (typeof callback === 'function') {
-      callback({ success: true, vote: voteVal });
-    }
-    broadcastState();
-  });
-
-  // Liberar nova rodada de indicações para o cargo ativo (Secretário/Pastor)
-  socket.on('reset_indications_round', () => {
-    if (!requireRole(['secretario', 'pastor'])) return;
-    if (state.indicationsByCargo && state.activeCargoId) {
-      state.indicationsByCargo[state.activeCargoId] = {};
-    }
-    console.log(`🔄 Nova rodada de indicações liberada para o cargo ${state.activeCargoId}`);
-    io.emit('info_message', 'Uma nova rodada de indicações foi liberada para este cargo! Quem já indicou pode indicar novamente.');
-    broadcastState();
-  });
-
-  // 4. SECRETÁRIO ACEITA NOME COM APOIO -> Libera a trava imediatamente!
-  socket.on('approve_candidate_support', ({ suggestionId }) => {
-    if (!requireRole(['secretario', 'pastor'])) return;
-
-    if (!state.currentSuggestion || state.currentSuggestion.id !== suggestionId) return;
-
-    const sug = state.currentSuggestion;
-    state.currentSuggestion = null; // LIBERA A TRAVA SEQUENCIAL
-
-    const candidate = {
-      id: 'cand_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-      name: sug.candidateName,
-      cargosAlready: sug.cargosAlready
-    };
-    state.candidates.push(candidate);
-
-    console.log(`✅ Indicação aceita com apoio: ${sug.candidateName}. Pauta liberada para a próxima indicação.`);
-    broadcastState();
-  });
-
-  // 5. SECRETÁRIO RECUSA NOME SEM APOIO -> Libera a trava imediatamente!
-  socket.on('reject_candidate_support', ({ suggestionId }) => {
-    if (!requireRole(['secretario', 'pastor'])) return;
-
-    if (state.currentSuggestion && state.currentSuggestion.id === suggestionId) {
-      state.currentSuggestion = null; // LIBERA A TRAVA SEQUENCIAL
-      console.log(`❌ Indicação sem apoio descartada. Pauta liberada para a próxima indicação.`);
-      broadcastState();
-    }
-  });
+  // Stubs para manter compatibilidade caso algum cliente antigo envie
+  socket.on('vote_support', (data, cb) => { if (cb) cb({ success: true }); });
+  socket.on('reset_indications_round', () => { broadcastState(); });
+  socket.on('approve_candidate_support', () => { broadcastState(); });
+  socket.on('reject_candidate_support', () => { broadcastState(); });
 
   // 6. Adicionar Indicação Manual Direta pelo Secretário / Pastor
   socket.on('add_candidate', ({ name, bypassLimit }, callback) => {

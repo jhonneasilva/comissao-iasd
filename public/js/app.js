@@ -415,123 +415,37 @@ function renderLiveVotingTab() {
   cargoNameEl.textContent = cargo.name;
   cargoTypeEl.textContent = getCargoTypeLabel(cargo.type);
 
-  // FASE: INDICAÇÕES
+  // FASE: INDICAÇÕES (Sem trava de apoio eletrônico e sem limite de indicações)
   if (status === 'INDICATIONS') {
     votedAlert.style.display = 'none';
     candSection.style.display = 'none';
     resultsSection.style.display = 'none';
+    if (activeSugBanner) activeSugBanner.style.display = 'none';
 
-    // Se houver uma indicação em análise: TRAVA ATIVADA!
-    if (appState.currentSuggestion) {
-      banner.className = 'status-banner waiting';
-      bannerMsg.innerHTML = `<span>⏳</span> Indicação de "${appState.currentSuggestion.candidateName}" em avaliação no plenário. Votação de apoio aberta!`;
-      
-      activeSugBanner.style.display = 'block';
-      document.getElementById('active-sug-candidate-name').textContent = `👤 ${appState.currentSuggestion.candidateName}`;
-      document.getElementById('active-sug-author').textContent = appState.currentSuggestion.suggestedByName;
+    banner.className = 'status-banner waiting';
+    const candsCount = appState.candidates ? appState.candidates.length : 0;
+    bannerMsg.innerHTML = `<span>💡</span> <strong>Fase de Indicações Aberta:</strong> Escolha os membros abaixo e clique em <strong>"Indicar"</strong>. (${candsCount} nomes indicados na cédula).`;
 
-      // Exibe Nota da Pesquisa de Dons/Identificação do indicado, se houver
-      const activeSugSurveyBox = document.getElementById('active-sug-survey-notice');
-      if (activeSugSurveyBox) {
-        if (appState.currentSuggestion.survey) {
-          const s = appState.currentSuggestion.survey;
-          let prefLabel = '🤝 Disponível para Líder ou Equipe';
-          if (s.preferenceType === 'lider') prefLabel = '👑 Desejo de ser Líder';
-          else if (s.preferenceType === 'equipe') prefLabel = '👥 Desejo de fazer parte da Equipe';
-          
-          activeSugSurveyBox.style.display = 'block';
-          activeSugSurveyBox.innerHTML = `
-            <div><strong>📋 Pesquisa Prévia:</strong> <span style="font-weight: 700; color: #1e3a8a;">${prefLabel}</span></div>
-            ${s.preferredRoles ? `<div style="font-size: 0.82rem; margin-top: 2px;">📌 <strong>Identificação:</strong> ${s.preferredRoles}</div>` : ''}
-            ${s.notes ? `<div style="font-size: 0.78rem; color: #475569; font-style: italic; margin-top: 2px;">💬 ${s.notes}</div>` : ''}
-            <div style="font-size: 0.74rem; color: #92400e; margin-top: 4px;"><em>(Nota da pesquisa para conhecimento da comissão. Requer aprovação de apoio do plenário).</em></div>
-          `;
-        } else {
-          activeSugSurveyBox.style.display = 'none';
-        }
-      }
-
-      // Atualiza placar de apoio e botões da votação de apoio
-      const sup = appState.supportSummary;
-      const simEl = document.getElementById('live-support-sim-count');
-      const naoEl = document.getElementById('live-support-nao-count');
-      const totEl = document.getElementById('live-support-total-votes');
-      const eligEl = document.getElementById('live-support-eligible');
-      const myVoteStatus = document.getElementById('live-support-my-vote-status');
-      const votingActions = document.getElementById('live-support-voting-actions');
-      const authorMsg = document.getElementById('live-support-author-message');
-
-      if (simEl) simEl.textContent = sup ? sup.simCount : 0;
-      if (naoEl) naoEl.textContent = sup ? sup.naoCount : 0;
-      if (totEl) totEl.textContent = sup ? sup.totalVotes : 0;
-      if (eligEl) eligEl.textContent = sup ? sup.eligibleCount : 0;
-
-      if (sup && sup.isAuthorOfSuggestion) {
-        if (votingActions) votingActions.style.display = 'none';
-        if (authorMsg) {
-          authorMsg.style.display = 'block';
-          authorMsg.innerHTML = '📣 <strong>Você indicou este nome:</strong> Conforme as normas da comissão, o apoio deve vir dos demais membros.';
-        }
-      } else if (currentUser && currentUser.role === 'pastor') {
-        if (votingActions) votingActions.style.display = 'none';
-        if (authorMsg) {
-          authorMsg.style.display = 'block';
-          authorMsg.innerHTML = '⛪ <strong>PASTOR (PRESIDENTE):</strong> O Pastor modera a sessão e acompanha a manifestação de apoio do plenário sem emitir voto regular.';
-        }
+    // Atualiza a caixinha de candidatos já indicados
+    const candIndicatedBox = document.getElementById('live-candidates-indicated-box');
+    const candIndicatedList = document.getElementById('live-candidates-indicated-list');
+    if (candIndicatedBox && candIndicatedList) {
+      if (appState.candidates && appState.candidates.length > 0) {
+        candIndicatedBox.style.display = 'block';
+        candIndicatedList.innerHTML = appState.candidates.map(c => `
+          <span style="background: #ffffff; border: 1.5px solid #93c5fd; color: #1e3a8a; font-weight: 800; font-size: 0.95rem; padding: 6px 14px; border-radius: 20px; box-shadow: 0 1px 4px rgba(30,58,138,0.08); display: inline-flex; align-items: center; gap: 6px;">
+            👤 ${c.name}
+          </span>
+        `).join('');
       } else {
-        if (authorMsg) authorMsg.style.display = 'none';
-        if (votingActions) votingActions.style.display = 'flex';
-
-        const btnYes = document.getElementById('btn-live-vote-support-yes');
-        const btnNo = document.getElementById('btn-live-vote-support-no');
-
-        if (sup && sup.hasUserVotedSupport) {
-          // Já votou apoio: TRAVA TOTAL DOS BOTÕES (não pode mudar o voto)
-          if (btnYes) {
-            btnYes.disabled = true;
-            btnYes.style.opacity = sup.userSupportVote === 'sim' ? '1' : '0.35';
-            btnYes.style.cursor = 'not-allowed';
-          }
-          if (btnNo) {
-            btnNo.disabled = true;
-            btnNo.style.opacity = sup.userSupportVote === 'nao' ? '1' : '0.35';
-            btnNo.style.cursor = 'not-allowed';
-          }
-          if (myVoteStatus) {
-            myVoteStatus.style.display = 'block';
-            myVoteStatus.innerHTML = `✓ Seu voto: <strong>${sup.userSupportVote === 'sim' ? '👍 Eu Apoio' : '👎 Não Apoio'}</strong> <span style="font-size: 0.75rem; color: #4b5563;">(Voto definitivo registrado)</span>`;
-            myVoteStatus.style.color = sup.userSupportVote === 'sim' ? '#047857' : '#991b1b';
-          }
-        } else {
-          // Ainda não votou apoio: botões liberados
-          if (btnYes) {
-            btnYes.disabled = false;
-            btnYes.style.opacity = '1';
-            btnYes.style.cursor = 'pointer';
-          }
-          if (btnNo) {
-            btnNo.disabled = false;
-            btnNo.style.opacity = '1';
-            btnNo.style.cursor = 'pointer';
-          }
-          if (myVoteStatus) myVoteStatus.style.display = 'none';
-        }
+        candIndicatedBox.style.display = 'none';
       }
-
-      if (sup && sup.allSupportVoted) {
-        banner.className = sup.supportApproved ? 'status-banner voting-open' : 'status-banner tie';
-        bannerMsg.innerHTML = `<span>${sup.supportApproved ? '✅' : '❌'}</span> <strong>${sup.supportApproved ? 'APOIO CONFIRMADO PELO PLENÁRIO!' : 'NÃO OBTEVE APOIO DO PLENÁRIO'}</strong> Todos os ${sup.eligibleCount} membros votaram (${sup.simCount} apoios vs ${sup.naoCount} contrários).`;
-      }
-      
-      membersIndicateSection.style.display = 'none';
-    } else {
-      banner.className = 'status-banner waiting';
-      bannerMsg.innerHTML = `<span>💡</span> <strong>Fase de Indicações Aberta:</strong> Escolha um membro abaixo e clique em <strong>"Indicar"</strong>. O pastor solicitará o apoio da comissão.`;
-      
-      activeSugBanner.style.display = 'none';
-      membersIndicateSection.style.display = 'block';
-      renderLiveIndicationGrid();
     }
+
+    if (membersIndicateSection) {
+      membersIndicateSection.style.display = 'block';
+    }
+    renderLiveIndicationGrid();
   } 
   // FASE: VOTAÇÃO ABERTA
   else if (status === 'VOTING') {
@@ -613,30 +527,6 @@ function renderLiveIndicationGrid() {
 
   grid.innerHTML = '';
 
-  // 1. REGRA: Se o usuário já indicou um nome para este cargo, exibe aviso e bloqueia
-  if (appState.hasUserIndicatedForCurrentCargo) {
-    const banner = document.createElement('div');
-    banner.style.cssText = 'grid-column: 1/-1; background: #ecfdf5; border: 2px solid #10b981; border-radius: var(--radius-sm); padding: 14px 18px; margin-bottom: 8px; color: #065f46; font-size: 0.95rem; font-weight: 700; display: flex; align-items: center; gap: 10px;';
-    banner.innerHTML = `
-      <span style="font-size: 1.4rem;">✅</span>
-      <div>
-        Você já indicou <u>${appState.userIndicatedCandidateName || 'um membro'}</u> para este cargo.<br>
-        <span style="font-size: 0.82rem; font-weight: 500; color: #047857;">Cada membro indica 1 nome por rodada. Aguarde os demais membros indicarem ou o secretário abrir uma nova rodada.</span>
-      </div>
-    `;
-    grid.appendChild(banner);
-  }
-
-  // 2. Se houver indicação ativa aguardando aprovação
-  if (appState.currentSuggestion) {
-    const bannerSug = document.createElement('div');
-    bannerSug.style.cssText = 'grid-column: 1/-1; background: #fffbeb; border: 2px solid #f59e0b; border-radius: var(--radius-sm); padding: 12px 16px; margin-bottom: 8px; color: #92400e; font-size: 0.9rem; font-weight: 700;';
-    bannerSug.innerHTML = `
-      ⏳ Indicação de <strong>${appState.currentSuggestion.candidateName}</strong> em análise pelo plenário (Pastor pedindo apoio). Novas indicações liberadas assim que o Secretário registrar.
-    `;
-    grid.appendChild(bannerSug);
-  }
-
   if (filtered.length === 0) {
     const emptyMsg = document.createElement('div');
     emptyMsg.style.cssText = 'grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 20px;';
@@ -656,10 +546,6 @@ function renderLiveIndicationGrid() {
     let actionBtnHtml = '';
     if (isBlockedByMaxCargo) {
       actionBtnHtml = `<button class="btn-secondary" style="font-size: 0.75rem; padding: 6px 8px; opacity: 0.5; cursor: not-allowed;" disabled>Limite 2</button>`;
-    } else if (appState.hasUserIndicatedForCurrentCargo) {
-      actionBtnHtml = `<button class="btn-secondary" style="font-size: 0.75rem; padding: 6px 8px; opacity: 0.6; cursor: not-allowed;" disabled>✓ Já indicou 1</button>`;
-    } else if (appState.currentSuggestion) {
-      actionBtnHtml = `<button class="btn-secondary" style="font-size: 0.75rem; padding: 6px 8px; opacity: 0.6; cursor: not-allowed;" disabled>⏳ Em análise</button>`;
     } else {
       actionBtnHtml = `<button class="btn-primary btn-submit-indication" data-name="${m.name}" style="font-size: 0.8rem; padding: 6px 12px; font-weight: 700; white-space: nowrap;">👉 Indicar</button>`;
     }

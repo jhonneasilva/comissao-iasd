@@ -141,61 +141,25 @@
           <div id="live-status-message">Aguardando o secretário abrir os nomes e iniciar a votação...</div>
         </div>
 
-        <!-- PAINEL DE VOTAÇÃO DE APOIO AO VIVO (PLENÁRIO) -->
-        <div id="live-active-suggestion-banner" style="display: none; background: #fffbeb; border: 2.5px solid #f59e0b; border-radius: var(--radius-md); padding: 20px; margin-bottom: 22px; box-shadow: 0 4px 15px rgba(245, 158, 11, 0.15);">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
-            <div style="flex: 1; min-width: 260px;">
-              <span style="background: var(--warning); color: #000; font-weight: 800; font-size: 0.75rem; padding: 4px 10px; border-radius: 10px; text-transform: uppercase;">
-                🔔 PEDIDO DE APOIO EM ANDAMENTO
-              </span>
-              <h3 id="active-sug-candidate-name" style="font-size: 1.6rem; color: var(--iasd-blue-dark); font-weight: 900; margin: 8px 0 4px 0;">
-                Nome do Membro
-              </h3>
-              <p style="font-size: 0.95rem; color: #92400e;">
-                Sugerido por: <strong id="active-sug-author">Membro</strong> • <em>Pastor pergunta: "Temos apoio do plenário para este nome?"</em>
-              </p>
-              
-              <!-- Nota da Pesquisa de Dons e Ministérios (Consultiva) -->
-              <div id="active-sug-survey-notice" style="display: none; margin-top: 10px;" class="suggestion-survey-alert"></div>
-              
-              <!-- Placar de Apoios em tempo real -->
-              <div style="margin-top: 10px; display: flex; align-items: center; gap: 12px; font-size: 0.9rem; font-weight: 700; color: #78350f; flex-wrap: wrap;">
-                <span style="background: #dcfce7; color: #166534; padding: 4px 10px; border-radius: 8px;">👍 <strong id="live-support-sim-count">0</strong> apoiaram</span>
-                <span style="background: #fee2e2; color: #991b1b; padding: 4px 10px; border-radius: 8px;">👎 <strong id="live-support-nao-count">0</strong> contrários</span>
-                <span style="font-size: 0.8rem; font-weight: normal; color: #a16207;">(<span id="live-support-total-votes">0</span> de <span id="live-support-eligible">0</span> votaram)</span>
-              </div>
-            </div>
-
-            <!-- Botões de Voto de Apoio para os Membros / Secretário -->
-            <div id="live-support-voting-actions" style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
-              <div style="font-size: 0.85rem; font-weight: 800; color: var(--iasd-blue-dark);">Seu Voto de Apoio:</div>
-              <div style="display: flex; gap: 10px;">
-                <button type="button" class="btn-primary" id="btn-live-vote-support-yes" style="background: #059669; padding: 10px 18px; font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 6px;">
-                  <span>👍</span> Eu Apoio
-                </button>
-                <button type="button" class="btn-secondary" id="btn-live-vote-support-no" style="background: #fee2e2; border-color: #fca5a5; color: #991b1b; padding: 10px 18px; font-weight: 800; font-size: 0.92rem; display: flex; align-items: center; gap: 6px;">
-                  <span>👎</span> Não Apoio
-                </button>
-              </div>
-              <div id="live-support-my-vote-status" style="font-size: 0.82rem; font-weight: 700; color: #047857; display: none;"></div>
-            </div>
-
-            <!-- Mensagem exclusiva para quem indicou (não pode apoiar a própria indicação) -->
-            <div id="live-support-author-message" style="display: none; background: rgba(245, 158, 11, 0.2); padding: 12px 18px; border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700; color: #78350f; max-width: 320px;">
-              📣 Você foi quem indicou este nome. De acordo com as normas da comissão, o apoio deve vir dos demais membros.
-            </div>
+        <!-- LISTA DE CANDIDATOS INDICADOS PARA O CARGO ATUAL -->
+        <div id="live-candidates-indicated-box" style="display: none; background: #eff6ff; border: 2px solid #bfdbfe; border-radius: var(--radius-md); padding: 16px 20px; margin-bottom: 20px;">
+          <h4 style="font-size: 1rem; color: var(--iasd-blue-dark); font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+            <span>📋</span> Nomes Indicados até o Momento:
+          </h4>
+          <div id="live-candidates-indicated-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
+            <!-- Nomes já indicados -->
           </div>
         </div>
 
-        <!-- LISTA DE TODOS OS MEMBROS COM BOTÃO "INDICAR" (LIBERADA QUANDO NÃO HÁ INDICAÇÃO EM ANÁLISE) -->
+        <!-- LISTA DE TODOS OS MEMBROS COM BOTÃO "INDICAR" (SEM RESTRIÇÃO DE QUANTIDADE) -->
         <div id="live-members-indication-section" style="display: none; background: #f8fafc; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px;">
           <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
             <div>
-              <h3 style="font-size: 1.1rem; color: var(--iasd-blue-dark); font-weight: 700;">
+              <h3 style="font-size: 1.1rem; color: var(--iasd-blue-dark); font-weight: 800;">
                 👉 Escolha um Membro abaixo e clique em "Indicar":
               </h3>
               <p style="font-size: 0.82rem; color: var(--text-muted);">
-                Ao indicar, o sistema dará um sinal sonoro (bip), aparecerá na Segunda Tela e o Pastor pedirá o apoio da comissão.
+                Você pode indicar quantos nomes desejar. O nome entrará na cédula e o plenário avaliará o apoio verbalmente.
               </p>
             </div>
             <input type="text" id="live-search-member-to-indicate" class="form-input" placeholder="🔍 Filtrar membro por nome..." style="max-width: 280px; padding: 8px 12px; font-size: 0.88rem;">
@@ -363,81 +327,26 @@
               </div>
             </div>
 
-            <!-- STATUS DA RODADA DE INDICAÇÕES (1 POR MEMBRO) -->
-            <div id="sec-round-indications-box" style="background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 10px 14px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
-              <div>
-                <span style="font-size: 0.85rem; font-weight: 700; color: var(--iasd-blue-dark);">
-                  📌 Regra de Indicações: 1 nome por membro neste cargo
-                </span>
-                <div style="font-size: 0.8rem; color: #475569; margin-top: 2px;">
-                  Progresso: <strong id="sec-indications-count">0</strong> de <strong id="sec-total-members-count">0</strong> membros já indicaram.
-                </div>
-              </div>
-              <button type="button" class="btn-secondary" id="btn-sec-reset-indications-round" style="font-size: 0.8rem; padding: 6px 12px;" title="Permite que os membros indiquem mais um nome caso necessário">
-                🔄 Liberar Nova Rodada (+1 Indicação)
-              </button>
-            </div>
-
-            <!-- Adicionar Indicação Manual Direta pelo Secretário -->
-            <div style="background: #f8fafc; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 18px;" id="sec-manual-box-container">
+            <!-- Adicionar Indicação Manual pelo Secretário / Pastor -->
+            <div style="background: #f8fafc; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 16px; margin-bottom: 18px;" id="sec-manual-box-container">
               <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <h4 style="font-size: 0.95rem; color: var(--iasd-blue-dark);">Indicação Manual Direta (Com Apoio do Plenário):</h4>
-                <span style="font-size: 0.78rem; color: var(--text-muted);">Autocompleta membros</span>
+                <h4 style="font-size: 0.95rem; color: var(--iasd-blue-dark); font-weight: 800;">Adicionar Nome na Cédula de Votação:</h4>
+                <span style="font-size: 0.78rem; color: var(--text-muted);">Autocompleta membros da igreja</span>
               </div>
 
               <div style="display: flex; gap: 8px;">
-                <input type="text" id="sec-input-candidate-name" class="form-input" list="datalist-church-members" placeholder="Digite o nome com apoio para incluir na votação..." style="flex: 1;" autocomplete="off">
+                <input type="text" id="sec-input-candidate-name" class="form-input" list="datalist-church-members" placeholder="Digite o nome do membro para incluir..." style="flex: 1;" autocomplete="off">
                 <datalist id="datalist-church-members"></datalist>
-                <button class="btn-gold" id="btn-add-candidate" style="white-space: nowrap;">+ Incluir Nome Aprovado</button>
-              </div>
-
-              <!-- ALERTA UNIFICADO DE INDICAÇÃO RECEBIDA DO PLENÁRIO COM VOTAÇÃO DE APOIO -->
-              <div id="sec-indication-direct-alert" style="display: none; margin-top: 14px; background: #fffbeb; border: 2.5px solid #f59e0b; border-radius: var(--radius-md); padding: 16px; animation: pulseGlow 1.8s infinite;">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; flex-wrap: wrap;">
-                  <div style="flex: 1; min-width: 260px;">
-                    <span style="background: var(--warning); color: #000; font-size: 0.75rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; text-transform: uppercase;">
-                      🔔 INDICAÇÃO RECEBIDA DO PLENÁRIO
-                    </span>
-                    <div style="font-size: 1.35rem; font-weight: 900; color: var(--iasd-blue-dark); margin: 6px 0 2px 0;" id="sec-direct-cand-name">Nome do Irmão</div>
-                    <div style="font-size: 0.85rem; color: #92400e;" id="sec-direct-sug-author">Sugerido por: Membro • Pastor perguntando apoio ao plenário</div>
-                    
-                    <!-- Nota da Pesquisa Prévia do Candidato (Secretário) -->
-                    <div id="sec-direct-survey-notice" style="display: none; margin-top: 8px;" class="suggestion-survey-alert"></div>
-                    
-                    <!-- Placar de Apoios em tempo real -->
-                    <div style="margin-top: 8px; font-size: 0.85rem; font-weight: 700; color: #78350f; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-                      <span style="background: #dcfce7; color: #166534; padding: 3px 8px; border-radius: 6px;">👍 <strong id="sec-direct-sim-count">0</strong> apoiaram</span>
-                      <span style="background: #fee2e2; color: #991b1b; padding: 3px 8px; border-radius: 6px;">👎 <strong id="sec-direct-nao-count">0</strong> contrários</span>
-                      <span style="font-size: 0.78rem; color: #a16207;">(<span id="sec-direct-total-votes">0</span> de <span id="sec-direct-eligible">0</span> votaram)</span>
-                    </div>
-
-                    <!-- Voto de Apoio do Próprio Secretário -->
-                    <div id="sec-my-support-vote-box" style="margin-top: 10px; padding: 8px 12px; background: rgba(0,0,0,0.04); border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 8px;">
-                      <span style="font-size: 0.82rem; font-weight: 800; color: var(--iasd-blue-dark);">Seu voto de apoio:</span>
-                      <button type="button" class="btn-secondary" id="btn-sec-support-sim" style="font-size: 0.8rem; padding: 4px 10px; background: #dcfce7; border-color: #86efac; color: #166534; font-weight: 700;">👍 Eu Apoio</button>
-                      <button type="button" class="btn-secondary" id="btn-sec-support-nao" style="font-size: 0.8rem; padding: 4px 10px; background: #fee2e2; border-color: #fca5a5; color: #991b1b; font-weight: 700;">👎 Não Apoio</button>
-                      <span id="sec-my-support-vote-tag" style="font-size: 0.8rem; font-weight: 700; color: #047857; margin-left: 6px;"></span>
-                    </div>
-                  </div>
-
-                  <div style="display: flex; flex-direction: column; gap: 8px; min-width: 180px;">
-                    <button type="button" class="btn-primary" id="btn-sec-direct-approve" style="background: #059669; padding: 12px 18px; font-weight: 800; font-size: 0.92rem; white-space: nowrap;">
-                      ✅ Aceitar (Com Apoio)
-                    </button>
-                    <button type="button" class="btn-secondary" id="btn-sec-direct-reject" style="padding: 10px 18px; font-weight: 800; font-size: 0.88rem; white-space: nowrap;">
-                      ❌ Sem Apoio
-                    </button>
-                  </div>
-                </div>
+                <button class="btn-gold" id="btn-add-candidate" style="white-space: nowrap; font-weight: 800;">+ Incluir Nome</button>
               </div>
 
               <div id="sec-candidate-preview-box" style="display: none; margin-top: 10px; padding: 10px; border-radius: var(--radius-sm); font-size: 0.85rem;"></div>
 
-              <!-- Lista de Candidatos Oficiais Aprovados com Apoio -->
+              <!-- Lista de Candidatos Oficiais Incluídos na Votação -->
               <div style="margin-top: 14px;">
-                <h5 style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 6px;">Nomes com Apoio Aprovados para a Votação:</h5>
+                <h5 style="font-size: 0.9rem; color: var(--iasd-blue-dark); font-weight: 800; margin-bottom: 8px;">Nomes Indicados para Votação (Cédula Oficial):</h5>
                 <div id="sec-candidates-list" style="display: flex; flex-wrap: wrap; gap: 8px;">
-                  <!-- Tags de candidatos -->
+                  <!-- Tags de candidatos com botão de remover se não tiver apoio verbal -->
                 </div>
               </div>
             </div>
